@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)" stroke-linejoin="round" stroke-linecap="round">
+    <rect width="64" height="64" fill="#a7b69a"/>
+    <circle cx="53" cy="7" r="25" fill="#d1d5a6"/>
+    <!-- The ivory shoulder is directly beneath the resting cheek. -->
+    <path d="M17 66c0-15 2-27 12-32 5-2 9-1 12-5l11-1c2 6 8 6 12 10l5 28Z" fill="#fff2d3" stroke="#39372f" stroke-width="2.5"/>
+    <path d="m40 30 6 8 7-8" fill="none" stroke="#bc9977" stroke-width="2"/>
+    <g transform="rotate(-8 46 21)">
+      <path d="M35 17c0-8 5-12 12-12 8 0 12 6 12 13 0 8-5 14-12 14-6 0-12-6-12-15Z" fill="#e9b188" stroke="#39302a" stroke-width="2.6"/>
+      <path d="M34 18C32 9 38 3 46 3c9-1 15 6 14 16-5-2-8-6-9-10-3 5-8 7-17 9Z" fill="#37322d"/>
+      <path d="M39 21q2 2 4 0m5 0q2 2 4 0" fill="none" stroke="#493a30" stroke-width="1.8"/>
+      <path d="M44 26q2 2 5 0" fill="none" stroke="#9e6551" stroke-width="1.5"/>
+    </g>
+    <g transform="translate(1 4)">
+      <path d="M-3 65c1-11 3-18 9-21 6-3 14-4 19-1 6 4 9 13 11 22Z" fill="#d56548" stroke="#39302a" stroke-width="2.6"/>
+      <path d="M12 44q5 7 12 3" fill="none" stroke="#97523b" stroke-width="2"/>
+      <g transform="rotate(36 24 34)">
+        <path d="M12 32c0-8 5-13 12-13 8 0 13 5 13 13 0 6-3 12-10 14-6 1-12-2-14-7-3 0-4-5-1-7Z" fill="#f4c9a1" stroke="#39302a" stroke-width="2.6"/>
+        <path d="M10 34C7 25 12 17 19 17c2-2 6-3 9-1 6 0 10 6 10 14-3 0-5-2-7-5l-1 4-5-3-1 4-5-2c-1 3-4 5-7 5l-2 4Z" fill="#342f2b"/>
+        <path d="M21 34q2 2 5 0m4-1q2 1 4-1" fill="none" stroke="#45372d" stroke-width="2"/>
+        <path d="M27 40q2 1 4-1" fill="none" stroke="#ab7357" stroke-width="1.4"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>바퀴벌레</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="바퀴벌레와 친해지기">
+<meta property="og:image" content="../roach/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efe8dc;touch-action:none;-webkit-user-select:none;user-select:none}
+iframe{display:block;width:100%;height:100%;border:0;background:#efe8dc}
+#gameFrame{position:fixed;inset:0;z-index:1;transition:opacity .14s linear}
+#gameFrame.covered{opacity:0;pointer-events:none}
+#labLayer{position:fixed;inset:0;z-index:20;background:#efe8dc;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease-out,visibility 0s linear .22s}
+#labLayer.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease-out}
+#labFrame{position:absolute;inset:0}
+#labBack{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));min-width:44px;height:44px;padding:0 15px;border:0;border-radius:999px;background:rgba(248,240,220,.94);color:#302017;font:900 13px/1 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 2px 0 rgba(114,76,43,.7),0 7px 20px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#labBack:active{transform:translateY(2px)}
+#boot{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#efe8dc;transition:opacity .25s;pointer-events:none}
+#boot.done{opacity:0}
+#boot::after{content:"";width:28px;height:28px;border:3px solid rgba(48,32,23,.15);border-top-color:rgba(48,32,23,.8);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#error{position:fixed;z-index:50;inset:auto 16px calc(18px + env(safe-area-inset-bottom));display:none;padding:12px 15px;border-radius:14px;background:rgba(83,25,18,.94);color:#f8f0dc;font:700 13px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}
+#error.show{display:block}
+</style>
+<script>/* zh-only + sw */
+(function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
+var OK=/^(zh|zh-Hans|zh-CN)$/;
+try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
+function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.style.display='none';var par=s.closest('.lang,.langs,.lang-switch,.langs-switch,#langWrap,#lang');if(par)par.style.display='none';}
+var els=document.querySelectorAll('a,button,span[role=button],li');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文|简体中文|中文)$/.test(t)&&els[i].closest('select')===null){els[i].style.display='none';}}}
+if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
+setTimeout(prune,900);
+addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});
+})();
+</script>
+</head>
+<body>
+<iframe id="gameFrame" title="바퀴 게임" allow="autoplay"></iframe>
+<div id="labLayer" aria-hidden="true">
+  <iframe id="labFrame" title="잡은 바퀴벌레" allow="autoplay"></iframe>
+  <button id="labBack" type="button" aria-label="게임으로 돌아가기">돌아가기</button>
+</div>
+
+<!-- ───────── 인트로 · 바퀴벌레에게서 온 편지 ───────── -->
+
+<style>
+#intro{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#e6f1ee 70%,#d3e6e0 100%);transition:opacity .35s}
+#intro[hidden]{display:none}
+#languagePicker{position:absolute;z-index:1;top:calc(6px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:22px;color:#205447;background:#f5fbf8;font:650 13px system-ui,sans-serif;box-shadow:0 0 0 1px #0f7a6329}
+#languagePicker:focus-within{outline:2px solid #0f7a63;outline-offset:2px}
+#languageSelect{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation;font-size:16px}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .box{width:min(100%,560px);text-align:center;font:500 clamp(15.5px,4.3vw,19px)/1.8 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#17372f;word-break:keep-all}
+#intro .tag{display:inline-block;margin-bottom:22px;padding:6px 14px;border-radius:999px;background:#0f7a63;color:#fff;font-size:13px;font-weight:800;letter-spacing:.14em}
+#intro p{margin:0 0 14px;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
+#intro p.on{opacity:1;transform:none}
+#intro p b{color:#0f7a63;font-weight:800}
+#introGo{margin-top:22px;width:100%;max-width:340px;height:56px;border:0;border-radius:16px;background:#0f7a63;color:#fff;font:800 18px/1 "Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;box-shadow:0 3px 0 #0a5646,0 10px 24px rgba(15,122,99,.3);opacity:0;transition:opacity .6s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#introGo.on{opacity:1}
+#introGo:active{transform:translateY(3px);box-shadow:0 0 0 #0a5646}
+
+#petPlaque{width:min(61rem,calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;margin:auto;border:1px solid #84101b;padding:0;background:#ae1422;color:#ffda54;box-shadow:0 3px 0 #70141a,0 8px 24px #29171366}
+#petPlaque::backdrop{background:rgba(28,18,16,.64)}
+#petPlaque button{width:100%;display:block;position:relative;padding:clamp(24px,5.2vw,54px) 3.4%;border:0;border-radius:0;background:linear-gradient(#bc1724,#ad1020);color:inherit;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 2px #d54942,inset 0 -2px #891221}
+#petPlaque button:focus-visible{outline:2px solid #e7b94f;outline-offset:-6px}
+#petPlaque .motto{display:block;position:relative;font:700 clamp(12px,4vw,40px)/1.5 Gungsuh,"궁서",serif;text-align:center;letter-spacing:-.04em}
+#petPlaque img{display:none;width:100%;height:auto}
+#petPlaque.ink img{display:block}
+#petPlaque.ink .words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#mail{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(255,236,190,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#mail.show{display:grid}
+#mail.closing{animation:mailOut .28s ease-in forwards}
+@keyframes mailOut{to{opacity:0}}
+#mail .env{position:absolute;left:50%;top:50%;width:210px;height:136px;margin:-68px 0 0 -105px;border-radius:10px;background:#f7d774;box-shadow:0 10px 26px rgba(120,80,10,.35);animation:envIn .45s cubic-bezier(.3,1.5,.5,1) both}
+#mail .env::before{content:"";position:absolute;left:0;right:0;top:0;height:86px;background:#f2c94c;clip-path:polygon(0 0,100% 0,50% 100%)}
+#mail .env::after{content:"";position:absolute;left:50%;top:70px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#e2533e;box-shadow:inset 0 -3px 0 #b93a28}
+@keyframes envIn{0%{transform:translateY(-110vh) rotate(-14deg)}100%{transform:none}}
+#mail.open .env{animation:envAway .3s ease-in forwards}
+@keyframes envAway{to{transform:translateY(50vh) scale(.8);opacity:0}}
+#mail .card{position:relative;width:min(100%,380px);border-radius:22px;background:
+  radial-gradient(circle at 12px 12px,rgba(255,170,150,.3) 3.2px,transparent 3.6px) 0 0/34px 34px,
+  radial-gradient(circle at 29px 29px,rgba(120,190,230,.26) 2.6px,transparent 3px) 0 0/34px 34px,#fffaf0;
+  box-shadow:0 0 0 6px #fff,0 0 0 9px var(--lc,#8fd1b8),0 18px 40px rgba(110,70,20,.35);padding:20px 22px 18px;opacity:0;transform:translateY(34px) scale(.94)}
+#mail.open .card{animation:cardIn .4s .08s cubic-bezier(.25,1.4,.5,1) forwards}
+@keyframes cardIn{to{opacity:1;transform:none}}
+#mail .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#mail .ttl{padding:5px 12px;border-radius:999px;background:var(--lc,#8fd1b8);color:#fff;font:800 13px/1.2 "Noto Sans KR",system-ui,sans-serif;letter-spacing:.02em}
+#mail .stamp{flex:none;width:58px;height:73px;margin:-4px -4px 0 0;transform:rotate(6deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+#mail .stamp svg{display:block;width:100%;height:100%}
+#mail .body{margin:10px 0 6px;font:700 25px/40px "Gaegu","Apple SD Gothic Neo",cursive;color:#4a3320;word-break:keep-all;letter-spacing:-.02em;background:repeating-linear-gradient(transparent 0 39px,rgba(200,150,90,.38) 39px 40px)}
+#mail .body div{min-height:40px}
+#mail .from{text-align:right;font:700 23px/1.4 "Gaegu","Apple SD Gothic Neo",cursive;color:#7a4a1c}
+#mail .fact{position:relative;margin-top:14px;padding:16px 14px 12px;border-radius:14px;background:#fff;border:2px dashed #7fb6e6;font:700 15px/1.55 "Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;color:#23456b;word-break:keep-all;white-space:pre-line}
+#mail .fact[hidden]{display:none}
+#mail .fact-tag{position:absolute;left:12px;top:-13px;padding:4px 11px 5px;border-radius:999px;background:#ff8a3d;color:#fff;font:900 14px/1 "Noto Sans KR",system-ui,sans-serif;box-shadow:0 2px 0 #d8661c;transform:rotate(-4deg)}
+#mailOk{display:block;width:100%;height:50px;margin-top:14px;border:0;border-radius:999px;background:#f7a93b;color:#fff;font:800 17px/1 "Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;box-shadow:0 4px 0 #cf7f16;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mailOk:active{transform:translateY(4px);box-shadow:0 0 0 #cf7f16}
+#arcadeFace{position:fixed;z-index:46;display:block;width:38px;height:38px;padding:6px;line-height:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#arcadeFace svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
+#arcadeFace:active svg{transform:scale(.88)}
+#arcadeFace[data-pos="tl"]{left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top))}
+#arcadeFace[data-pos="tr"]{right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top))}
+#arcadeFace[data-pos="br"]{right:calc(6px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom))}
+/* 폰을 가로로 눕히면 화면 높이가 낮아 안내문·편지·카드가 화면 밖으로 넘쳐 「시작하기」·「확인」을 누를 수 없었다.
+   넘칠 때는 위에서부터 보이며 스크롤되게 하고, 낮은 화면에서는 글자·여백을 줄인다 */
+html #intro,html #mail,html #slimeDone,html #petName{place-items:normal}
+html #intro{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-top:calc(56px + env(safe-area-inset-top))}
+html #intro .box{min-width:0}
+html:not(:lang(ko)) #intro .box,html:not(:lang(ko)) #mail .body,html:not(:lang(ko)) #mail .fact{word-break:normal;overflow-wrap:anywhere}
+html #intro .box,html #mail .card,html #slimeDone .card,html #petName .card{margin:auto}
+@media (max-height:560px){
+  html #intro,html #mail,html #slimeDone,html #petName{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  html #intro{padding:calc(52px + env(safe-area-inset-top)) 22px 12px}
+  html #intro .box{font-size:14px;line-height:1.5}
+  html #intro .tag{margin-bottom:10px}
+  html #intro p{margin-bottom:6px}
+  html #introGo{margin-top:8px;height:46px}
+  html #mail,html #slimeDone,html #petName{padding:12px}
+  html #mail .card,html #slimeDone .card,html #petName .card{zoom:.82}
+}
+</style>
+
+<div id="intro" hidden>
+  <label id="languagePicker">
+    <span aria-hidden="true">🌐</span><span id="languageName" aria-hidden="true"></span>
+    <select id="languageSelect" aria-label="언어" title="언어">
+      <option value="auto">브라우저 언어</option>
+      <option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option>
+      <option value="ja" lang="ja">日本語</option><option value="zh-Hans" lang="zh-Hans">简体中文</option>
+      <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+    </select>
+  </label>
+  <div class="box">
+    <div class="tag">인지행동치료 프로그램</div>
+    <p data-i18n-rich>본 시뮬레이션은 <b>바퀴벌레에 대한 공포</b>로<br>일상에 어려움을 겪는 분들을 위해<br>제작되었습니다.</p>
+    <p data-i18n-rich>바퀴벌레를 보고도<br>잡지 못했던 경험이 있으신가요?</p>
+    <p data-i18n-rich>반복적인 노출과 직접적인 대처 경험은<br>공포를 줄이는 데 도움이 됩니다.</p>
+    <p data-i18n-rich>지금부터 안전한 환경에서<br>바퀴벌레와 마주하는 연습을 시작합니다.</p>
+    <button id="introGo" type="button">시작하기</button>
+  </div>
+</div>
+
+<dialog id="petPlaque" aria-label="테라리움 표어">
+  <button type="button" aria-label="표어 닫기" aria-describedby="petMotto"><span class="motto">
+    <span class="words" id="petMotto" data-i18n-rich>누구나 바퀴벌레의 삶을 감당할 수 있다면<br>나는 결코 바퀴벌레로 태어나지 않았을 것이다.</span>
+    <img width="2188" height="283" alt="">
+  </span></button>
+</dialog>
+<div id="mail" aria-hidden="true">
+  <div class="env"></div>
+  <div class="card" role="dialog" aria-label="바퀴벌레에게서 온 편지">
+    <div class="top">
+      <div class="ttl">바퀴벌레에게서 온 편지</div>
+      <div class="stamp"><svg viewBox="0 0 62 78" aria-hidden="true">
+        <defs>
+          <mask id="mailPerf"><rect width="62" height="78" fill="#fff"/><g fill="#000" id="mailPerfDots"></g></mask>
+          <radialGradient id="mailWing" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#c98a4b"/><stop offset=".55" stop-color="#8a4a1e"/><stop offset="1" stop-color="#4a220b"/></radialGradient>
+          <radialGradient id="mailPro" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#e2b77c"/><stop offset="1" stop-color="#9a6630"/></radialGradient>
+          <linearGradient id="mailSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lc,#8fd1b8)"/><stop offset="1" stop-color="#fff6d8"/></linearGradient>
+        </defs>
+        <g mask="url(#mailPerf)">
+          <rect width="62" height="78" fill="#fff"/>
+          <rect x="5" y="5" width="52" height="68" fill="url(#mailSky)"/>
+          <circle cx="46" cy="16" r="6" fill="#ffd45a"/>
+          <rect x="5" y="58" width="52" height="15" fill="#d9a766"/>
+        </g>
+        <g transform="translate(31 38)">
+          <ellipse cx="1.5" cy="3" rx="10" ry="19" fill="#000" opacity=".18"/>
+          <g stroke="#2b1406" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-2 -17 C-6 -24 -11 -27 -18 -30"/><path d="M2 -17 C6 -24 11 -27 18 -30"/>
+            <path d="M-6 -8 L-12 -11 L-16 -17"/><path d="M6 -8 L12 -11 L16 -17"/>
+            <path d="M-7 -2 L-14 1 L-19 6"/><path d="M7 -2 L14 1 L19 6"/>
+            <path d="M-6 3 L-13 10 L-17 21"/><path d="M6 3 L13 10 L17 21"/>
+          </g>
+          <path d="M0 -8 C8 -8 9 2 8 10 C7 18 3 22 0 22 C-3 22 -7 18 -8 10 C-9 2 -8 -8 0 -8 Z" fill="url(#mailWing)"/>
+          <path d="M0 -7 C-1 4 -1 14 0 22" stroke="#3a1a06" stroke-width=".8" fill="none"/>
+          <path d="M-4 -4 C-6 4 -5 12 -3 18" stroke="#f0c48a" stroke-width="1.1" fill="none" opacity=".45" stroke-linecap="round"/>
+          <path d="M0 -17 C6 -17 9 -13 9 -9 C9 -7 5 -6 0 -6 C-5 -6 -9 -7 -9 -9 C-9 -13 -6 -17 0 -17 Z" fill="url(#mailPro)"/>
+          <path d="M-2.4 -15.5 C-3 -12 -3 -9 -2.2 -7 M2.4 -15.5 C3 -12 3 -9 2.2 -7" stroke="#3a1a06" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-18" rx="2.8" ry="2" fill="#5a2d10"/>
+        </g>
+      </svg></div>
+    </div>
+    <div class="body" id="mailBody"></div>
+    <div class="from">바퀴벌레가</div>
+    <div class="fact" id="mailFact" hidden><span class="fact-tag">짤막 상식!</span><span id="mailFactText"></span></div>
+    <button id="mailOk" type="button">확인</button>
+  </div>
+</div>
+
+<a id="arcadeFace" data-pos="tl" href="../" target="_top" aria-label="혐규오락실 — 다른 게임 하러 가기" title="혐규오락실">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
+    <g stroke="#EFF1EC" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/>
+    </g>
+    <g fill="#EFF1EC"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g>
+    <path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#EFF1EC" stroke-width="2.3" stroke-linecap="round"/>
+  </svg>
+</a>
+
+<div id="boot" aria-hidden="true"></div>
+<div id="error" role="alert"></div>
+
+<script type="module">
+import { tr, translatePage, language, preference, chooseLanguage } from './i18n.js';
+translatePage();
+// 족집게 모델은 반드시 게임 창의 three.js로 만들어야 한다.
+// 이 창에서 따로 불러온 three.js로 만든 도형은 게임 렌더러가 읽지 못해 매 프레임 렌더 에러가 나고 화면이 멈춘다.
+let THREE=null;
+import {createSlimeMode} from './slime-mode.js'; import {createPetMode} from './pet-mode.js?v=tank2'; import {createCutscene} from './cutscene.js';
+import {installTallyHud} from './tally.js';
+import {createCareMode} from './care-mode.js';
+
+const gameFrame=document.getElementById('gameFrame');
+const labLayer=document.getElementById('labLayer');
+const labFrame=document.getElementById('labFrame');
+const labBack=document.getElementById('labBack');
+const boot=document.getElementById('boot');
+const errorEl=document.getElementById('error');
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+
+let gameWindow=null;
+let G=null;
+let GSFX=null;
+let installed=false;
+let labOpen=false;
+let labState='none';        // none → loading → ready
+let labPendingOpen=false;
+let pausedBeforeLab=false;
+let tweezerRig=null;
+let lastPointer=null;
+let closeBusy=false;
+let cap=null;               // 집어 드는 중인 바퀴
+let labFromTank=null;       // 테라리움 족집게로 집어 온 바퀴 {name,size,deco} — 실험실을 닫으면 테라리움으로 돌아간다
+let labPendingTank=false;
+
+const slime=createSlimeMode({
+  gameFrame,
+  isBlocked:()=>mailOpen,
+  onEnter:({pause,resume})=>{
+    setTimeout(()=>{
+      if(!slime.isOpen()) return;
+      if(showLetter('slime',()=>setTimeout(resume,280))) pause();
+    },450);
+  }
+});
+
+// 바멍은 기본 공개. 기존 ?bamung=0 링크에서는 컵을 숨긴다.
+const PET_ON=new URLSearchParams(location.search).get('bamung')!=='0';
+const petPlaque=document.getElementById('petPlaque');
+if(PET_ON && language === 'ko'){
+  const ink=petPlaque.querySelector('img');
+  ink.addEventListener('load',()=>petPlaque.classList.add('ink'),{once:true});
+  ink.src='pet-plaque.webp?v=2';
+}
+const pet=PET_ON?createPetMode({
+  gameFrame,
+  isBlocked:()=>mailOpen||petPlaque.open,
+  onLab:info=>openLabFromTank(info),
+  onLabWarm:()=>{preloadLab();return labState==='ready';},          // 테라리움에서 족집게를 고르면 실험실을 미리 불러 둔다
+  onLabGiveUp:()=>{if(labState!=='ready')labState='none';},         // 끝내 안 뜨면 다음에 처음부터 다시 불러온다
+  onEnter:showPetPlaque
+}):{install(){},reset(){},isOpen:()=>false,isBusy:()=>false,isTankOpen:()=>false};
+// 죽일 때 가끔: 「사랑이 이긴다」 편지 대신 바퀴 두 마리가 대화하는 창
+const cut=createCutscene({getG:()=>G,getSfx:()=>GSFX,onClose:()=>{lastLetterAt=performance.now()/1000;}});
+// 간병모드(구급상자): 기본 공개. 게임 안의 「구급상자」로 시체를 집으면 간병 화면에 들어간다
+const CARE_ON=true;
+const care=CARE_ON?createCareMode({gameFrame,isBlocked:()=>mailOpen}):{install(){},reset(){},isOpen:()=>false,isBusy:()=>false};
+
+const showError=text=>{
+  errorEl.textContent=text;
+  errorEl.classList.add('show');
+};
+
+function forwardedGameUrl(){
+  const q=new URLSearchParams(location.search);
+  q.delete('lab'); q.set('v','tank2');
+  const query=q.toString();
+  return `game.html${query?`?${query}`:''}${location.hash||''}`;
+}
+
+gameFrame.src=forwardedGameUrl();
+
+async function waitForGame(){
+  for(let i=0;i<500;i++){
+    try{
+      const w=gameFrame.contentWindow;
+      if(w?.__roachBootError){
+        boot.classList.add('done');
+        showError(w.__roachBootError);
+        return;
+      }
+      if(w?.__g?.r1?.roaches&&w.__g.ui?.slotEls&&w.__THREE){
+        gameWindow=w;
+        G=w.__g;
+        THREE=w.__THREE;
+        GSFX=w.__SFX||null;
+        installTweezerMode();
+        installLetters();
+         slime.install({G,gameWindow,THREE,GSFX}); pet.install({G,gameWindow,THREE,GSFX}); care.install({G,gameWindow,THREE,GSFX});
+        installTallyHud(gameWindow);
+        if(introActive)holdGameForIntro();
+        else if(startWhenReady)beginTreatment();
+        boot.classList.add('done');
+        setTimeout(()=>boot.remove(),300);
+        return;
+      }
+    }catch(err){}
+    await delay(20);
+  }
+  boot.classList.add('done');
+  showError(tr('게임을 불러오지 못했어요. 연결을 확인한 뒤 새로고침해 주세요.'));
+}
+
+gameFrame.addEventListener('load',()=>{
+  installed=false;
+  cap=null;
+  slime.reset(); pet.reset(); care.reset();
+  if(petPlaque.open) petPlaque.close();
+  waitForGame();
+});
+
+// ───────── 인트로 · 바퀴벌레에게서 온 편지 ─────────
+const LETTER={
+  slime:{
+    color:'#9fdccd',
+    lines:[tr('촉감 놀이를 통해'),tr('바퀴벌레와 친해져요~')]
+  },
+  feed:{color:'#8fd1b8',lines:[tr('바퀴벌레의 삶을'),tr('내 자식들에게도 물려줘야지')]},
+  death:{color:'#f5a8b8',lines:[tr('하지만,'),tr('사랑이 이긴다')]},
+  lab:{color:'#9cc8f0',lines:[tr('우리를 더 잘 알게 되면,'),tr('더 이상 무섭지 않을걸요?')],facts:[
+    tr('바퀴벌레는 머리가 없어도\n일주일을 살 수 있어요.'),
+    tr('머리 없는 바퀴벌레가 결국 죽는 건\n물을 못 마셔서예요.'),
+    tr('바퀴벌레는 먹이 없이도\n한 달쯤 버틸 수 있어요.'),
+    tr('바퀴벌레는 1초에\n자기 몸길이의 50배를 달려요.'),
+    tr('바퀴벌레는 동전 두께 틈에도\n몸을 납작하게 눌러 들어가요.'),
+    tr('바퀴벌레는 숨을 40분 동안\n참을 수 있어요.'),
+    tr('알집 하나에는 알이\n30~40개 들어 있어요.'),
+    tr('바퀴벌레의 피는 빨갛지 않아요.\n거의 투명해요.'),
+    tr('바퀴벌레의 조상은 3억 년 전\n화석에서도 발견돼요.'),
+  ]},
+};
+const LETTER_GAP=40;                    // 편지끼리 최소 간격(초)
+const introEl=document.getElementById('intro');
+const introGo=document.getElementById('introGo');
+const mailEl=document.getElementById('mail');
+const mailOk=document.getElementById('mailOk');
+let introActive=false, startWhenReady=false;
+let mailOpen=false, mailDone=null, mailPausedGame=false, mailTok=0;   // mailTok: 편지마다 번호를 매겨, 앞 편지의 늦은 타이머가 다음 편지를 건드리지 못하게 한다
+let lastLetterAt=-1e9, feedSeen=false, labLetterShown=false, lastFeedAt=-1e9;
+let killBurst=[], deathPending=0;
+
+{ // 우표 톱니
+  let d='';
+  for(let x=1;x<64;x+=6)d+=`<circle cx="${x}" cy="0" r="2.6"/><circle cx="${x}" cy="78" r="2.6"/>`;
+  for(let y=4;y<78;y+=6)d+=`<circle cx="0" cy="${y}" r="2.6"/><circle cx="62" cy="${y}" r="2.6"/>`;
+  document.getElementById('mailPerfDots').innerHTML=d;
+}
+
+// 편지 소리 (이 창에서 낸다)
+let MA=null;
+function mailAudio(){
+  if(MA&&MA.state==='closed')MA=null;
+  if(!MA){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{MA=new C();}catch(e){return null;}}
+  if(MA.state!=='running')MA.resume().catch(()=>{});
+  return MA;
+}
+// 편지 소리 깨우기: 게임·테라리움·실험실 어느 창이든 누를 때마다 편지 소리를 미리 깨워 둔다.
+// 안드로이드 크롬은 누른 직후 몇 초 안에만 꺼진 소리를 켤 수 있어서, 테라리움 족집게로 집고 실험실이 뜰 즈음엔 이미 늦었다
+function wakeMailAudio(){try{mailAudio();}catch(e){}}
+function hookMailWake(win){
+  try{
+    if(!win||win.__mailWake)return;
+    win.__mailWake=true;
+    for(const ev of ['pointerdown','touchend','keydown'])win.addEventListener(ev,wakeMailAudio,{capture:true,passive:true});
+  }catch(e){}
+}
+hookMailWake(window);
+for(const fr of [gameFrame,labFrame,document.getElementById('petFrame')]){
+  if(!fr)continue;
+  fr.addEventListener('load',()=>hookMailWake(fr.contentWindow));
+  try{if(fr.contentDocument?.readyState==='complete')hookMailWake(fr.contentWindow);}catch(e){}
+}
+function mTone(f,t,dur,gain,type='triangle'){
+  const c=MA,t0=c.currentTime+t,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t0);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(gain,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+.05);
+}
+function mPaper(t,dur,gain,from,to){
+  const c=MA,t0=c.currentTime+t,len=Math.ceil(c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.35?1:.3);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=buf;f.type='bandpass';f.Q.value=.8;
+  f.frequency.setValueAtTime(from,t0);f.frequency.exponentialRampToValueAtTime(to,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(gain,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t0);
+}
+function sfxMailIn(){
+  if(!mailAudio())return;
+  [784,988,1175,1568].forEach((f,i)=>{mTone(f,i*.07,.5,.16);mTone(f*2,i*.07,.18,.04,'sine');});
+  mTone(2093,.3,.9,.07,'sine');
+  mPaper(.45,.2,.22,900,3200);
+  mPaper(.62,.28,.16,2400,1200);
+}
+function sfxMailOut(){
+  if(!mailAudio())return;
+  mPaper(0,.18,.2,1800,700);
+  mTone(1175,.05,.25,.1);mTone(1568,.12,.35,.1);
+}
+
+// 짧은 작은북 두 타 뒤에 큰북으로 끊는다. 팻말을 닫으면 남은 울림도 멎는다.
+function playPetDrums(){
+  const c=mailAudio(); if(!c) return null;
+  const rate=c.sampleRate, buf=c.createBuffer(1,Math.ceil(rate*.68),rate);
+  const out=buf.getChannelData(0), tau=2*Math.PI;
+  for(const [onset,strength,bass] of [[0,.7,false],[.105,.52,false],[.30,1,true]]){
+    const offset=Math.round(onset*rate), n=Math.floor(rate*(bass ? .37 : .13));
+    let previous=0;
+    for(let i=0;i<n;i++){
+      const t=i/rate, noise=Math.random()*2-1;
+      const wire=(noise-previous)*.25*Math.exp(-t*(bass?45:38)); previous=noise;
+      const skin=.28*Math.sin(tau*186*t+1.5*(1-Math.exp(-52*t)))*Math.exp(-32*t);
+      const low=bass ? .52*Math.sin(tau*83*t+3*(1-Math.exp(-34*t)))*Math.exp(-16*t) : 0;
+      out[offset+i]+=.70*strength*Math.min(1,t*1500)*(skin+wire+low);
+    }
+  }
+  const src=c.createBufferSource(); src.buffer=buf; src.connect(c.destination);
+  src.onended=()=>src.disconnect(); src.start(); return src;
+}
+function showPetPlaque(resume){
+  if(mailOpen||petPlaque.open) return false;
+  petPlaque.showModal();
+  lastLetterAt=performance.now()/1000;
+  let drums=null;
+  function finish(){
+    if(petPlaque.open) return;
+    petPlaque.removeEventListener('click',dismiss);
+    petPlaque.removeEventListener('cancel',dismiss);
+    petPlaque.removeEventListener('close',finish);
+    drums?.stop(); lastLetterAt=performance.now()/1000; resume();
+  }
+  function dismiss(e){
+    e.preventDefault();
+    petPlaque.close();
+    finish();  // 실제 탭·키 입력 안에서 어항 소리를 재개한다.
+  }
+  petPlaque.addEventListener('click',dismiss);
+  petPlaque.addEventListener('cancel',dismiss);
+  petPlaque.addEventListener('close',finish);
+  try{ drums=playPetDrums(); }catch(e){ console.warn(e); }
+  return true;
+}
+
+// 상식은 한 바퀴 다 보여 줄 때까지 겹치지 않게 뽑는다
+let factBag=[];
+function pickFact(list){
+  if(!factBag.length)factBag=list.slice().sort(()=>Math.random()-.5);
+  return factBag.pop();
+}
+
+function showLetter(kind,onDone){
+  const L=LETTER[kind];
+  if(!L||mailOpen||petPlaque.open)return false;
+  mailOpen=true;mailDone=onDone||null;mailEl._at=performance.now();
+  const tok=++mailTok;
+  lastLetterAt=performance.now()/1000;
+  mailEl.style.setProperty('--lc',L.color);
+  const body=document.getElementById('mailBody');
+  body.textContent='';
+  for(const line of L.lines){const d=document.createElement('div');d.textContent=line;body.appendChild(d);}
+  const factText=L.facts?pickFact(L.facts):'';
+  const fact=document.getElementById('mailFact');
+  fact.hidden=!factText;
+  document.getElementById('mailFactText').textContent=factText;
+  // 게임 중이면 멈춘다
+  mailPausedGame=false;
+  if(G&&G.state==='r1'&&!labOpen&&!slime.isOpen()&&!pet.isOpen()&&!introActive){
+    mailPausedGame=!G.paused;
+    G.r1.cancel?.();
+    G.input.reset?.();
+    G.paused=true;
+  }
+  const env=mailEl.querySelector('.env');env.replaceWith(env.cloneNode(true));
+  mailEl.classList.remove('open','closing');
+  mailEl.classList.add('show');
+  mailEl.setAttribute('aria-hidden','false');
+  sfxMailIn();
+  setTimeout(()=>{if(mailOpen&&tok===mailTok)mailEl.classList.add('open');},650);
+  return true;
+}
+function closeLetter(){
+  if(!mailOpen)return;
+  mailOpen=false;
+  lastLetterAt=performance.now()/1000;
+  sfxMailOut();
+  mailEl.classList.add('closing');
+  // 닫히는 0.28초 사이에 다음 편지가 열리면 그 편지는 건드리지 않는다 (예전엔 새 편지까지 숨겨서, 게임이 멈춘 채 화면엔 아무것도 없었다)
+  const tok=mailTok;
+  setTimeout(()=>{ if(mailOpen||tok!==mailTok)return; mailEl.classList.remove('show','open','closing'); mailEl.setAttribute('aria-hidden','true'); },280);
+  if(mailPausedGame&&G){G.paused=false;G.r1.touch?.();}
+  mailPausedGame=false;
+  const done=mailDone;mailDone=null;done?.();
+}
+
+
+mailOk.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(performance.now()-(mailEl._at||0)<900)return;closeLetter();});   // 뜨고 0.9초 안에 눌린 건 잡던 손이라 닫지 않는다
+mailEl.addEventListener('pointerdown',()=>{if(mailOpen)mailEl.classList.add('open');});
+
+const letterFree=()=>G&&G.state==='r1'&&!labOpen&&!slime.isOpen()&&!pet.isBusy()&&!care.isBusy()&&!mailOpen&&!cut.isOpen()&&!introActive&&!cap;
+const sinceLetter=()=>performance.now()/1000-lastLetterAt;
+let deathSeen=false, killsSinceLetter=0, cutSeen=false;
+
+// 먹이: 바퀴가 먹이에 입을 대고 1초쯤 먹으면 검사. 처음은 반드시, 이후엔 간격이 지났을 때 가끔.
+function watchFeeding(dt){
+  if(!G||G.state!=='r1')return;
+  for(const r of G.r1.roaches){
+    if(r.state!=='feed'||!r.bait||r.gone){r.__eat=0;continue;}
+    if(Math.hypot(r.tx-r.x,r.tz-r.z)>0.05)continue;
+    const before=r.__eat||0;
+    r.__eat=before+dt;
+    if(before<1&&r.__eat>=1&&!r.__eatChecked){
+      r.__eatChecked=true;
+      if(!letterFree())continue;
+      if(!feedSeen||(sinceLetter()>LETTER_GAP&&performance.now()/1000-lastFeedAt>180&&Math.random()<.1)){   // 처음 한 번은 꼭, 그다음엔 먹이 편지끼리 3분은 띄우고 가끔만
+        if(showLetter('feed')){feedSeen=true;killsSinceLetter=0;lastFeedAt=performance.now()/1000;}
+      }
+    }
+  }
+}
+// 죽음: 먹이 편지를 본 뒤에만.
+// 첫 번째는 먹이 편지를 닫고 세 마리째 죽일 때 반드시 뜬다.
+// 이후엔 간격이 지난 뒤 한 번에 여러 마리를 죽이면 가끔, 아니면 30마리째마다 뜬다.
+function watchKill(){
+  const t=performance.now()/1000;
+  killBurst.push(t);
+  killBurst=killBurst.filter(v=>t-v<0.6);
+  killsSinceLetter++;
+  if(deathPending||!letterFree())return;
+  let go=false;
+  if(!deathSeen)go=killsSinceLetter>=5&&sinceLetter()>2;
+  else if(!cutSeen)go=sinceLetter()>15&&(killsSinceLetter>=12||killBurst.length>=3);   // 첫 대화 창: 편지 닫고 15초 지나 12마리(또는 한 번에 3마리)
+  else if(sinceLetter()>LETTER_GAP)go=(killBurst.length>=3&&Math.random()<.4)||killsSinceLetter>=30;
+  if(!go)return;
+  killBurst=[];
+  deathPending=setTimeout(()=>{
+    deathPending=0;
+        if(!letterFree())return;
+    if(deathSeen&&(!cutSeen||Math.random()<.5)&&cut.play()){cutSeen=true;killsSinceLetter=0;return;}
+    if(showLetter('death')){deathSeen=true;killsSinceLetter=0;cut.preload();}
+  },700);
+}
+function installLetters(){
+  const upd=G.r1.update.bind(G.r1);
+  G.r1.update=function(dt){const out=upd(dt);watchFeeding(dt);return out;};
+  const kill=G.r1.killRoach.bind(G.r1);
+  G.r1.killRoach=function(r,...rest){const alive=r&&r.state!=='dead';const out=kill(r,...rest);if(alive)watchKill();return out;};
+}
+
+// 인트로: 문장이 차례로 떠오른다. 화면을 누르면 한 번에 다 보인다.
+function introReveal(all){
+  const items=[...introEl.querySelectorAll('p'),introGo];
+  items.forEach((el,i)=>{
+    if(all)el.classList.add('on');
+    else setTimeout(()=>el.classList.add('on'),350+i*900);
+  });
+}
+function beginTreatment(){
+  introActive=false;
+  if(!G){startWhenReady=true;return;}
+  startWhenReady=false;
+  try{GSFX?.ensure?.();}catch(e){}
+  G.sleep=false;G.paused=false;
+  G.r1.stop();
+  G.startRound1();
+}
+function holdGameForIntro(){
+  G.paused=true;G.sleep=true;G.ui.hintClear?.();
+}
+const languageSelect=document.getElementById('languageSelect');
+languageSelect.value=preference;
+document.getElementById('languageName').textContent=Array.from(languageSelect.options).find(option=>option.value===language).textContent;
+languageSelect.addEventListener('change',()=>chooseLanguage(languageSelect.value));
+document.getElementById('languagePicker').addEventListener('pointerdown',e=>e.stopPropagation());
+introEl.addEventListener('pointerdown',e=>{if(e.target!==introGo)introReveal(true);});
+introGo.addEventListener('click',e=>{
+  e.preventDefault();
+  mailAudio();
+  introEl.classList.add('gone');
+  setTimeout(()=>{introEl.hidden=true;},360);
+  beginTreatment();
+});
+if(!new URLSearchParams(location.search).get('r')){
+  introActive=true;
+  introEl.hidden=false;
+  introReveal(!!history.state?.revealIntro);
+  if(history.state?.revealIntro) history.replaceState({...history.state,revealIntro:false}, '');
+}
+
+
+// ───────── 소리 (게임 효과음 엔진을 빌려 쓴다) ─────────
+function sfxGrip(){
+  if(!GSFX?.ctx)return;
+  GSFX.noise({dur:.012,gain:.55,freq:5600,q:2.2});
+  GSFX.tone({dur:.035,gain:.16,freq:2900,freqEnd:1700,type:'square'});
+  GSFX.noise({t:.012,dur:.06,gain:.42,freq:1500,q:1.1,freqEnd:520});
+  GSFX.noise({t:.03,dur:.02,gain:.25,freq:3300,q:3});
+}
+function sfxScratch(){
+  if(!GSFX?.ctx)return;
+  const n=2+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++)GSFX.noise({t:i*.022+Math.random()*.012,dur:.014+Math.random()*.012,gain:.1+Math.random()*.12,freq:2600+Math.random()*3400,q:2.6});
+}
+function sfxLift(){
+  if(!GSFX?.ctx)return;
+  GSFX.noise({dur:.18,gain:.16,freq:700,q:.9,freqEnd:2400});
+}
+
+// ───────── 족집게 모델 ─────────
+function steelMaterial(color=0xb9bec2){
+  return new THREE.MeshStandardMaterial({color,roughness:.28,metalness:.5});
+}
+
+function makeTweezerRig(){
+  const root=new THREE.Group();
+  root.name='capture-tweezer';
+  root.rotation.order='YXZ';
+  const steel=steelMaterial(0xc6cbcf);
+  const dark=steelMaterial(0x7d8388);
+  const arms=[];
+  for(const side of [-1,1]){
+    const jaw=new THREE.Group();
+    jaw.position.x=side*.024;
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,.36),steel);
+    arm.position.z=.05;
+    arm.rotation.y=-side*.035;
+    jaw.add(arm);
+    const tip=new THREE.Mesh(new THREE.BoxGeometry(.01,.011,.105),dark);
+    tip.position.set(-side*.006,-.002,-.176);
+    tip.rotation.y=side*.08;
+    jaw.add(tip);
+    const grip=new THREE.Mesh(new THREE.BoxGeometry(.02,.014,.09),dark);
+    grip.position.set(side*.001,.001,.12);
+    jaw.add(grip);
+    root.add(jaw);
+    arms.push(jaw);
+  }
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(.078,.022,.07),dark);
+  bridge.position.z=.245;
+  root.add(bridge);
+  const SCALE=1.25;
+  root.scale.setScalar(SCALE);
+  root.visible=false;
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  root.userData.tipLocal=new THREE.Vector3(0,-.003,-.228);
+  root.userData.setGrip=value=>{
+    const gap=.024-(clamp(value)*.017);
+    arms[0].position.x=-gap;
+    arms[1].position.x=gap;
+  };
+  root.userData.setGrip(0);
+  return root;
+}
+
+function camYaw(){
+  const up=G.camUp||{x:0,z:-1};
+  return Math.atan2(up.x,up.z);
+}
+
+// 족집게 끝(두 집게 끝)이 target에 오도록 족집게 전체를 놓는다.
+function placeTweezerTip(x,y,z,pitch,yaw=camYaw()){
+  const rig=tweezerRig;
+  rig.rotation.set(pitch,yaw,0);
+  rig.updateMatrix();
+  const off=rig.userData.tipLocal.clone().multiplyScalar(rig.scale.x).applyQuaternion(rig.quaternion);
+  rig.position.set(x-off.x,y-off.y,z-off.z);
+}
+function tipWorld(out){
+  tweezerRig.updateMatrixWorld(true);
+  return tweezerRig.localToWorld(out.copy(tweezerRig.userData.tipLocal));
+}
+
+function pointTweezerAt(sx,sy,visible=true){
+  if(cap)return;
+  if(!G||!tweezerRig||G.state!=='r1'||G.r1.item!=='tweezer'||labOpen){
+    if(tweezerRig)tweezerRig.visible=false;
+    return;
+  }
+  const p=G.r1.floorPoint(sx,sy);
+  if(!p){tweezerRig.visible=false;return;}
+  tweezerRig.visible=visible;
+  placeTweezerTip(p.x,.05,p.z,-.32);
+}
+
+function selectTweezer(){
+  if(!G||G.state!=='r1')return;
+  G.r1.cancel?.();
+  G.r1.selectItem('tweezer');
+  G.ui.hint?.(tr('살아 있는 바퀴벌레 한 마리를 누르면 집어 올립니다.'),2.2,0,true);
+  preloadLab();
+  if(lastPointer)pointTweezerAt(lastPointer.x,lastPointer.y,lastPointer.type==='mouse');
+}
+
+function captureCandidateAt(sx,sy,pointerType='touch'){
+  if(!G||G.state!=='r1'||G.r1.item!=='tweezer'||labOpen||cap)return null;
+  const w=gameWindow.innerWidth||gameFrame.clientWidth||innerWidth;
+  const h=gameWindow.innerHeight||gameFrame.clientHeight||innerHeight;
+  const limit=pointerType==='mouse'?34:50;
+  const tmp=new THREE.Vector3();
+  let best=null;
+  let bestD=limit*limit;
+
+  for(const r of G.r1.roaches){
+    if(!r||r.gone||r.state==='dead'||r.state==='poison'||!r.m?.g?.visible)continue;
+    if(G.r1.underCushion?.(r.x,r.z))continue;
+    tmp.set(r.x,.035,r.z).project(G.camera);
+    if(tmp.z<-1||tmp.z>1)continue;
+    const px=(tmp.x*.5+.5)*w;
+    const py=(-tmp.y*.5+.5)*h;
+    const d=(px-sx)**2+(py-sy)**2;
+    if(d<bestD){bestD=d;best=r;}
+  }
+  return best;
+}
+
+function missSnap(sx,sy){
+  const p=G.r1.floorPoint(sx,sy);
+  if(p){
+    tweezerRig.visible=true;
+    placeTweezerTip(p.x,.012,p.z,-.42);
+  }
+  tweezerRig.userData.setGrip(1);
+  if(GSFX?.ctx)GSFX.noise({dur:.01,gain:.35,freq:5200,q:2});
+  setTimeout(()=>{
+    if(!tweezerRig||cap)return;
+    tweezerRig.userData.setGrip(0);
+    if(!(lastPointer&&lastPointer.type==='mouse'))tweezerRig.visible=false;
+  },140);
+  G.ui.hint?.(tr('바퀴벌레 몸통을 정확히 눌러 주세요.'),1.35,0,true);
+}
+
+function captureAt(sx,sy,pointerType){
+  if(cap)return;
+  const r=captureCandidateAt(sx,sy,pointerType);
+  if(!r){missSnap(sx,sy);return;}
+  startCapture(r);
+}
+
+// ───────── 집어 올리기 ─────────
+// 0 ~ .13초: 집게가 벌어진 채 내려온다 / .13 ~ .21초: 딸깍 집는다 / .21 ~ .85초: 버둥대는 바퀴를 들어 올린다
+const CAP_DOWN=.13, CAP_GRIP=.21, CAP_LIFT=.85;
+
+function startCapture(r){
+  const i=G.r1.roaches.indexOf(r);
+  if(i>=0)G.r1.roaches.splice(i,1);   // 게임 쪽 이동·타격 판정에서 뺀다
+  r.captured=true;
+  G.r1.used?.add('tweezer');
+  G.r1.touch?.();
+  preloadLab();
+  const g=r.m.g;
+  cap={r,t:0,x:r.x,z:r.z,h:r.h||g.rotation.y||0,yaw:camYaw(),gripped:false,lifted:false,scratchT:.05,baseScale:g.scale.x,grabOff:new THREE.Vector3(0,.09,.08).multiplyScalar(g.scale.x)};
+  tweezerRig.visible=true;
+  tweezerRig.userData.setGrip(0);
+  placeTweezerTip(cap.x,.2,cap.z,-.55,cap.yaw);
+}
+
+let _tipV=null,_offV=null,_qV=null,_eV=null;
+function updateCapture(dt){
+  const c=cap;
+  if(!c)return;
+  _tipV??=new THREE.Vector3();_offV??=new THREE.Vector3();_qV??=new THREE.Quaternion();_eV??=new THREE.Euler(0,0,0,'YXZ');
+  c.t+=dt;
+  const t=c.t,r=c.r,m=r.m,g=m.g;
+  let tipY,grip,pitch;
+  if(t<CAP_DOWN){
+    const k=ease(t/CAP_DOWN);
+    tipY=lerp(.2,.024,k);grip=0;pitch=lerp(-.55,-.72,k);
+  }else if(t<CAP_GRIP){
+    const k=(t-CAP_DOWN)/(CAP_GRIP-CAP_DOWN);
+    tipY=.024-.006*Math.sin(k*Math.PI);grip=ease(clamp(k*1.6));pitch=-.72;
+    if(!c.gripped){c.gripped=true;sfxGrip();}
+  }else{
+    const k=clamp((t-CAP_GRIP)/(CAP_LIFT-CAP_GRIP));
+    tipY=lerp(.024,.62,ease(k));grip=1;pitch=lerp(-.72,-.95,k);
+    if(!c.lifted){c.lifted=true;sfxLift();}
+  }
+  // 들어 올릴 때 족집게가 살짝 흔들린다 (바퀴가 버둥대는 반동)
+  const wob=t>CAP_GRIP?Math.sin(t*38)*.012*clamp((t-CAP_GRIP)*4):0;
+  placeTweezerTip(c.x+wob,tipY,c.z,pitch,c.yaw+wob*2);
+  tweezerRig.userData.setGrip(grip);
+
+  if(t>=CAP_GRIP-.03){
+    const lift=clamp((t-CAP_GRIP)/(CAP_LIFT-CAP_GRIP));
+    // 몸통 가운데를 집힌 채 매달려 흔들린다
+    _eV.set(Math.sin(t*21)*.28*lift-.18*lift,c.h+Math.sin(t*9)*.25*lift,Math.sin(t*16+1)*.42*lift);
+    g.rotation.copy(_eV);
+    tipWorld(_tipV);
+    _offV.copy(c.grabOff).applyEuler(_eV);
+    g.position.set(_tipV.x-_offV.x,_tipV.y-_offV.y,_tipV.z-_offV.z);
+    // 다리를 미친 듯이 휘젓는다
+    m.pose?.(1,dt*(2.2+lift*1.6),0);
+    c.scratchT-=dt;
+    if(c.scratchT<=0){c.scratchT=.05+Math.random()*.07;sfxScratch();}
+  }else{
+    m.pose?.(0,dt,0);
+  }
+
+  if(t>=CAP_LIFT){
+    if(labState==='ready'){
+      finishCapture();
+    }else{
+      labPendingOpen=true;          // 실험실이 아직 안 떴으면 바퀴를 든 채 계속 버둥대게 둔다
+      if(t>CAP_LIFT+10){            // 10초가 지나도 안 뜨면(인터넷이 끊겼거나 화면을 못 만들면) 바퀴를 내려놓고 다음에 다시 불러온다
+        cap=null;labPendingOpen=false;labState='none';
+        r.captured=false;g.position.y=0;g.rotation.set(0,c.h,0);r.x=g.position.x;r.z=g.position.z;
+        if(!G.r1.roaches.includes(r))G.r1.roaches.push(r);
+        G.r1.flee?.(r,r.x,r.z);
+        tweezerRig.visible=false;tweezerRig.userData.setGrip(0);
+        G.ui.hint?.(tr('실험실을 열지 못했습니다. 잠시 뒤 다시 해 보세요.'),2.2,0,true);
+      }
+    }
+  }
+}
+
+function finishCapture(){
+  const c=cap;
+  if(!c)return;
+  cap=null;
+  const r=c.r;
+  r.gone=true;
+  if(r.m?.g){r.m.g.visible=false;G.r1.grp.remove(r.m.g);}
+  tweezerRig.visible=false;
+  tweezerRig.userData.setGrip(0);
+  openLab({heading:c.h,state:r.state||'wander'});
+}
+
+function addTweezerSlot(){
+  const doc=gameWindow.document;
+  if(doc.getElementById('tweezer-slot'))return;
+  const slot=doc.createElement('div');
+  slot.id='tweezer-slot';
+  slot.className='slot';
+  slot.textContent=tr('족집게');
+  slot.title=tr('족집게 (T)');
+  slot.addEventListener('pointerdown',e=>{
+    e.stopPropagation();
+    e.preventDefault();
+    GSFX?.ensure?.();
+    selectTweezer();
+  });
+  const col=doc.getElementById('wcol');
+  const hand=G.ui.slotEls.hand;
+  col.insertBefore(slot,hand?.nextSibling||col.firstChild);
+  G.ui.slotEls.tweezer=slot;
+}
+
+function installTweezerMode(){
+  if(installed||!G)return;
+  installed=true;
+  addTweezerSlot();
+
+  tweezerRig=makeTweezerRig();
+  G.r1.grp.add(tweezerRig);
+
+  const originalUpdate=G.r1.update.bind(G.r1);
+  G.r1.update=function(dt){
+    if(this.item!=='tweezer'&&!cap){
+      if(tweezerRig)tweezerRig.visible=false;
+      return originalUpdate(dt);
+    }
+    const mouse=this.G.input?.mouse;
+    const oldLive=mouse?.live;
+    const savedItem=this.item;
+    this.item='hand';
+    if(mouse)mouse.live=false;
+    try{
+      return originalUpdate(dt);
+    }finally{
+      this.item=savedItem;
+      if(mouse)mouse.live=oldLive;
+      if(this.itemMeshes?.hand)this.itemMeshes.hand.visible=false;
+      if(cap)updateCapture(dt);
+      else if(lastPointer&&oldLive&&savedItem==='tweezer')pointTweezerAt(lastPointer.x,lastPointer.y,true);
+      else if(tweezerRig)tweezerRig.visible=false;
+    }
+  };
+
+  const originalSelect=G.r1.selectItem.bind(G.r1);
+  G.r1.selectItem=function(kind){
+    const result=originalSelect(kind);
+    if(kind!=='tweezer'&&tweezerRig&&!cap)tweezerRig.visible=false;
+    return result;
+  };
+
+  const originalStop=G.r1.stop.bind(G.r1);
+  G.r1.stop=function(){
+    if(cap){
+      const r=cap.r;cap=null;
+      if(r?.m?.g)G.r1.grp.remove(r.m.g);
+    }
+    if(tweezerRig)tweezerRig.visible=false;
+    return originalStop();
+  };
+
+  const originalPress=G.input.onPress;
+  const originalDrag=G.input.onDrag;
+  const originalRelease=G.input.onRelease;
+  const originalCancel=G.input.onCancel;
+  const originalKey=G.input.onKey;
+
+  // 손가락 번호(id)까지 그대로 넘겨야 게임 쪽에서 양손 연타·뿌리며 두드리기를 구분한다
+  G.input.onPress=(x,y,type,id)=>{
+    if(G.state==='r1'&&(G.r1.item==='tweezer'||cap)){
+      lastPointer={x,y,type};
+      if(type==='mouse')captureAt(x,y,type); else tweezerRig.userData.press={x,y,type,id};   // 손가락은 뗄 때 집는다 — 화면을 옮기려고 댄 손가락에 바퀴가 집히지 않게
+      return;
+    }
+    originalPress?.(x,y,type,id);
+  };
+  G.input.onDrag=(x,y,id)=>{
+    if(G.state==='r1'&&(G.r1.item==='tweezer'||cap)){
+      lastPointer={x,y,type:G.input.lastType||'touch'};
+      pointTweezerAt(x,y,G.input.lastType==='mouse');
+      return;
+    }
+    originalDrag?.(x,y,id);
+  };
+  G.input.onRelease=(id)=>{
+    if(G.state==='r1'&&(G.r1.item==='tweezer'||cap)){ const p=tweezerRig.userData.press; tweezerRig.userData.press=null; if(p&&(id==null||p.id==null||p.id===id))captureAt(p.x,p.y,p.type); return; }
+    originalRelease?.(id);
+  };
+  G.input.onCancel=()=>{
+    if(G.state==='r1'&&(G.r1.item==='tweezer'||cap)){
+      if(tweezerRig)tweezerRig.userData.press=null; if(!cap)tweezerRig?.userData.setGrip?.(0);
+      return;
+    }
+    originalCancel?.();
+  };
+  G.input.onKey=(code,down)=>{
+    if(G.state==='r1'&&down&&code==='KeyT'){
+      selectTweezer();
+      return;
+    }
+    originalKey?.(code,down);
+  };
+
+  gameWindow.addEventListener('pointermove',e=>{
+    lastPointer={x:e.clientX,y:e.clientY,type:e.pointerType==='mouse'?'mouse':'touch'};
+    if(G.state==='r1'&&G.r1.item==='tweezer'&&e.pointerType==='mouse')pointTweezerAt(e.clientX,e.clientY,true);
+  },{passive:true});
+  gameWindow.addEventListener('pointerleave',()=>{if(tweezerRig&&!cap)tweezerRig.visible=false;});
+}
+
+// ───────── 실험실 ─────────
+// 잡을 때마다 새로 불러오면 매번 로딩 공백이 생긴다. 족집게를 처음 고를 때 한 번만 불러 두고 재운다.
+function preloadLab(){
+  if(labState!=='none')return;
+  labState='loading';
+  labFrame.src='specimen-lab.html?embed=1';
+}
+
+function labApi(){
+  try{return labFrame.contentWindow?.SpecimenLab||null;}catch(err){return null;}
+}
+
+function enterLab(){
+  const L=labApi();
+  if(!L)return;
+  try{
+    L.enter?.({
+      reset:true,
+      showIntro:false,
+      showHUD:true,
+      showToolbar:true,
+      showActions:true,
+      enabledTools:['tweezer','pin','camera'],
+      quality:'auto',
+      specimen:labFromTank?{deco:labFromTank.deco||{},size:labFromTank.size||1}:null
+    });
+  }catch(err){console.error(err);}
+}
+
+// 테라리움 족집게로 집어 온 바퀴: 테라리움은 닫혔고, 그 바퀴를 꾸밈 그대로 실험실에 올린다
+function openLabFromTank(info){
+  if(!G||labOpen)return;
+  labFromTank=info||{};
+  preloadLab();
+  if(labState==='ready'){labPendingTank=false;openLab({fromTank:true});}
+  else labPendingTank=true;
+}
+
+function openLab(meta={}){
+  if(labOpen||!G)return;
+  labOpen=true;
+  closeBusy=false;
+  pausedBeforeLab=!!G.paused;
+  G.paused=true;
+  G.sleep=true;                       // 뒤에 가려진 게임은 그리지 않는다
+  G.r1.cancel?.();
+  G.input.reset?.();
+  if(tweezerRig)tweezerRig.visible=false;
+  labLayer.classList.add('open');
+  labLayer.setAttribute('aria-hidden','false');
+  gameFrame.classList.add('covered');
+  enterLab();
+  setTimeout(()=>{if(labOpen)showLetter('lab');},450);
+}
+
+function closeLab(){
+  if(!labOpen||closeBusy||mailOpen)return;
+  closeBusy=true;
+  try{labApi()?.sleep?.();}catch(err){console.warn(err);}
+  labLayer.classList.remove('open');
+  labLayer.setAttribute('aria-hidden','true');
+  gameFrame.classList.remove('covered');
+  labOpen=false;
+  const backToTank=!!labFromTank;labFromTank=null;labPendingTank=false;
+  if(G){
+    G.sleep=false;
+    G.paused=pausedBeforeLab;
+    G.r1.touch?.();
+    if(!backToTank)G.ui.hint?.(tr('족집게로 다른 바퀴벌레도 집을 수 있습니다.'),1.6,.1,true);
+  }
+  setTimeout(()=>{closeBusy=false;},160);
+  if(backToTank)setTimeout(()=>{try{pet.open?.();}catch(err){console.warn(err);}},40);   // 테라리움에서 왔으면 테라리움으로 돌아간다
+}
+
+labBack.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  closeLab();
+});
+
+window.addEventListener('message',e=>{
+  if(e.source!==labFrame.contentWindow)return;
+  if(e.data?.type==='specimen-lab-ready'){
+    labState='ready';
+    pet.labReady?.();                 // 테라리움 족집게가 바퀴를 든 채 기다리고 있으면 넘겨받는다
+    if(labPendingTank&&labFromTank){labPendingTank=false;openLab({fromTank:true});}
+    else if(labPendingOpen&&cap&&!slime.isOpen()&&!pet.isOpen()&&!mailOpen){   // 다른 창(바뿌볼 카드·테라리움·편지)이 떠 있으면 그게 닫히고 게임이 다시 돌 때 연다
+      labPendingOpen=false;
+      finishCapture();
+    }else if(!labOpen){
+      labApi()?.sleep?.();
+    }
+  }
+  if(e.data?.type==='specimen-lab-close')closeLab();
+});
+
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&mailOpen){e.preventDefault();closeLetter();return;}
+  if(e.code==='Escape'&&labOpen){e.preventDefault();closeLab();}
+});
+
+
+
+// 오락실 얼굴 버튼: 화면마다 비어 있는 귀퉁이로 옮겨 다닌다.
+// 1라운드는 왼쪽 위(마리 수)·오른쪽 위(그만할까)·왼쪽 아래(미끼칸)가 차 있어 오른쪽 아래,
+// 잡은 바퀴 화면은 왼쪽 위(돌아가기)·오른쪽 아래(도구)가 차 있어 오른쪽 위,
+// 나머지(인트로·2라운드·순위·엔딩)는 왼쪽 위.
+// 게임 중에 누르면 새 탭으로 열어서 하던 판이 날아가지 않게 한다.
+{
+  const face=document.getElementById('arcadeFace');
+  const syncFace=()=>{
+    const st=G?G.state:'';
+    const onIntro=!introEl.hidden&&!introEl.classList.contains('gone');
+    let pos='tl';
+    if(labOpen||slime.isOpen()||pet.isOpen()||care.isOpen())pos='tr';
+    else if(!onIntro&&(st==='r1'||st==='confirm'))pos='br';
+    if(face.dataset.pos!==pos)face.dataset.pos=pos;
+    const playing=!onIntro&&(labOpen||slime.isOpen()||pet.isOpen()||st==='r1'||st==='confirm'||st==='r2'||st==='to_r2');
+    const target=playing?'_blank':'_top';
+    if(face.target!==target){
+      face.target=target;
+      if(playing)face.rel='noopener';else face.removeAttribute('rel');
+    }
+  };
+  setInterval(syncFace,200);
+  syncFace();
+}
+
+</script>
+</body>
+</html>
