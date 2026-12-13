@@ -2,25 +2,48 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* zh-lock：默认且仅允许简体中文 */
+(function(){
+try{localStorage.setItem('bp.language','zh-Hans');}catch(e){}
+try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});
+Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
+try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
+try{if(/lang/i.test(String(k)))v='zh-Hans';}catch(e){}
+return _s.call(this,k,v);};}catch(e){}
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k&&/lang/i.test(k)){localStorage.setItem(k,'zh-Hans');}}}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){
+  var ss=document.querySelectorAll('select[data-language-select],select');
+  for(var i=0;i<ss.length;i++){var el=ss[i];
+    if(!el.querySelector('option[value="zh-Hans"]'))continue;
+    for(var j=el.options.length-1;j>=0;j--){
+      if(el.options[j].value!=='zh-Hans')el.remove(j);
+    }
+    try{el.value='zh-Hans';}catch(e){}
+    el.disabled=true;
+  }
+});
+})();
+</script>
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fff7ea">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title data-i18n="game.title">블록 퍼즐</title>
+<title>拼图暴力炸</title>
 <meta name="description" content="">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <meta property="og:type" content="website">
-<meta property="og:title" data-i18n-content="game.title" content="블록 퍼즐">
+<meta property="og:title" content="拼图暴力炸">
 <meta property="og:description" content="">
-<meta property="og:url" content="../block-puzzle/">
-<meta property="og:image" content="../block-puzzle/og.png?v=1">
+<meta property="og:url" content="https://aaffffffffff123-lang.github.io/block-puzzle/">
+<meta property="og:image" content="https://aaffffffffff123-lang.github.io/block-puzzle/og.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" data-i18n-content="game.title" content="블록 퍼즐">
+<meta property="og:image:alt" content="拼图暴力炸">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="../block-puzzle/og.png?v=1">
+<meta name="twitter:image" content="https://aaffffffffff123-lang.github.io/block-puzzle/og.png?v=1">
 <style>
 :root{
   --ink:#3a2c22; --ink2:#6f5a49; --paper:#fffaf1; --bar:#fff6e8; --line:#ecdcc4;
@@ -65,6 +88,10 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;
 #cutBtn[aria-pressed=true]{background:#ffe6da;border-color:#ff8a5c;color:#c2452c;box-shadow:0 2px 0 #ff8a5c}
 #cutBtn:disabled{opacity:.35}
 #cutBtn.nudge{animation:nudge .9s ease-in-out infinite}
+#sweepBtn{display:flex;align-items:center;gap:5px;border:1.5px solid #ead2b0;background:#fff;border-radius:999px;padding:6px 12px;
+  font-weight:800;font-size:15px;color:#8a5a3a;box-shadow:0 2px 0 #ead2b0}
+#sweepBtn:disabled{opacity:.35}
+#sweepBtn.busy{background:#ffe6da;border-color:#ff8a5c;color:#c2452c;box-shadow:0 2px 0 #ff8a5c}
 @keyframes nudge{0%,100%{transform:none}50%{transform:scale(1.12)}}
 #helpBtn{border:1.5px solid #ead2b0;background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;
   font-size:14px;color:#8a5a3a;box-shadow:0 2px 0 #ead2b0}
@@ -98,9 +125,6 @@ body.cinema footer>*{visibility:hidden}
 .card .levels button:active{transform:translateY(2px);box-shadow:none}
 .card .levels button.here{background:#fff2c9;border-color:#f2b84b;box-shadow:0 2px 0 #f2b84b}
 nav button.nudge{animation:nudge .9s ease-in-out infinite;border-color:#ff8a5c;color:#c2452c;box-shadow:0 2px 0 #ff8a5c}
-#arcadeFace{position:absolute;z-index:11;left:calc(6px + env(safe-area-inset-left));bottom:6px;display:block;width:38px;height:38px;padding:6px;line-height:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#arcadeFace svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
-#arcadeFace:active svg{transform:scale(.88)}
 #reload{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:20;
   background:#fff;border:2px solid #f2b84b;border-radius:16px;padding:16px 22px;font-weight:800;font-size:17px;box-shadow:0 10px 30px #0002}
 @media (max-width:560px){
@@ -134,25 +158,13 @@ html:lang(zh){font-family:system-ui,sans-serif}
 }
 #titleDlg .card,#pauseDlg .card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 </style>
-<script>/* zh-only + sw */
-(function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
-var OK=/^(zh|zh-Hans|zh-CN)$/;
-try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
-try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
-function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.style.display='none';var par=s.closest('.lang,.langs,.lang-switch,.langs-switch,#langWrap,#lang');if(par)par.style.display='none';}
-var els=document.querySelectorAll('a,button,span[role=button],li');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文|简体中文|中文)$/.test(t)&&els[i].closest('select')===null){els[i].style.display='none';}}}
-if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
-setTimeout(prune,900);
-addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});
-})();
-</script>
 </head>
 <body>
 <main>
 <header>
   <div class="brand">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h26v13h18v29H10z" fill="#ff7a5c" stroke="#b5432c" stroke-width="3.4" stroke-linejoin="round"/><path d="M10 12h26v13h18" fill="none" stroke="#ffb59e" stroke-width="2.4" transform="translate(3 3) scale(.92)"/><circle cx="24" cy="38" r="5.4" fill="#fff"/><circle cx="39" cy="38" r="5.4" fill="#fff"/><circle cx="24.6" cy="39.2" r="2.8" fill="#2a211b"/><circle cx="39.6" cy="39.2" r="2.8" fill="#2a211b"/><path d="M26 46q6 5 12 0" stroke="#2a211b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
-    <h1 data-i18n="game.title">블록 퍼즐</h1>
+    <h1>拼图暴力炸</h1>
   </div>
   <div id="levelLabel">레벨 1</div>
   <nav>
@@ -163,20 +175,12 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   </nav>
 </header>
 <section id="stage"><canvas id="scene" tabindex="-1"></canvas>
-<a id="arcadeFace" href="../" target="_top" data-i18n-aria-label="arcade" aria-label="혐규오락실">
-  <svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
-    <g stroke="#EFF1EC" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/>
-    </g>
-    <g fill="#EFF1EC"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g>
-    <path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#EFF1EC" stroke-width="2.3" stroke-linecap="round"/>
-  </svg>
-</a></section>
+</section>
 <footer>
   <span id="hint" role="status"></span>
   <div class="tools">
     <button id="cutBtn" aria-pressed="false" data-i18n-aria-label="cut" aria-label="가위로 자르기" data-i18n-title="cut" title="가위로 자르기" hidden><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.3 7.9 20 18.2M8.3 16.1 20 5.8"/></svg><b id="cutN"></b></button>
+    <button id="sweepBtn" title="一键扫荡：全部剪成 1×1，带脸的直接扔进垃圾桶" aria-label="一键扫荡">扫荡</button>
     <button id="helpBtn" aria-pressed="false" data-i18n="hint">힌트</button>
     <span id="count"></span>
   </div>
@@ -189,13 +193,8 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   <button class="secondary" id="replayBtn" hidden data-i18n="replay">지난 판 다시 하기</button>
   <label class="language-setting">
     <span data-i18n="settings.language">언어</span>
-    <select data-language-select>
-      <option value="auto" data-i18n="settings.auto">브라우저 언어</option>
-      <option value="ko" lang="ko">한국어</option>
-      <option value="ja" lang="ja">日本語</option>
-      <option value="en" lang="en">English</option>
-      <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-      <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+    <select data-language-select aria-label="语言" disabled>
+      <option value="zh-Hans" lang="zh-Hans" selected>简体中文</option>
     </select>
   </label>
   <p class="sub credit" data-i18n="pianoCredit">피아노 음원: Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0)</p>
@@ -224,7 +223,7 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
       <path d="M90 61q4 3 8 0" stroke="#2a1d15" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     </g>
   </svg>
-  <h2 class="title-name" data-i18n="game.title">블록 퍼즐</h2>
+  <h2 class="title-name">拼图暴力炸</h2>
   <button class="primary" id="startBtn" data-i18n="start">시작하기</button>
   <button class="secondary" id="titleReplayBtn" hidden data-i18n="replay">지난 판 다시 하기</button>
   <label class="language-setting">
@@ -302,7 +301,7 @@ window.__SCREAM__="SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA/
 (async function(){
 
 /* =========================================================
-   블록 퍼즐 — game script
+   拼图暴力炸 — game script
    ========================================================= */
 
 /* ---------- 0. helpers ---------- */
@@ -1996,7 +1995,7 @@ function findHint(preferred) {
   }
   if (plan) return plan;
   const allU = ps.map(unitOf);
-  for (let c = 0; c <= Math.min(G.cutsLeft, 6); c++) {
+  for (let c = 0; c <= G.cutsLeft; c++) {
     const r = solveTiling(n, null, allU, c, 90000);
     if (r.ok) { const ok = new Set(r.sol.filter(e => e.cut === undefined && ps[e.ui].pos && ps[e.ui].pos.x === e.x && ps[e.ui].pos.y === e.y).map(e => ps[e.ui])); const w = ps.find(p => p.pos && !ok.has(p)); if (w) return { kind: 'remove', p: w }; }
     if (c === G.cutsLeft && (r.aborted || r.ok)) return { kind: 'unknown' };
@@ -2121,7 +2120,7 @@ function clearPieces() {
 function setupLevel(L) {
   clearPieces(); clearPuddles();
   G.level = L; G.spec = levelSpec(L); const puz = buildPuzzle(G.spec); G.N = puz.n;
-  G.cutsTotal = G.cutsLeft = 9999;
+  G.cutsTotal = G.cutsLeft = puz.cuts || 0;
   const r = rngFrom(G.spec.seed ^ 0x5bd1e995);
   const c0 = Math.floor(r() * PALETTE.length); const colors = PALETTE.map((_, i) => (c0 + i * 5) % PALETTE.length);
   G.plan = {};
@@ -2399,7 +2398,7 @@ function fitsSomewhere(cells, w, h, occ) {
 }
 function hasPlace(p, occ) {
   if (fitsSomewhere(p.cells, p.w, p.h, occ)) return true;
-  if (p.canCut) for (const o of cutOptions(p.cells, p.w, p.h)) for (const pt of o.parts) if (fitsSomewhere(pt.cells, pt.w, pt.h, occ)) return true;
+  if (G.cutsLeft > 0 && p.canCut && !p.isPart) for (const o of cutOptions(p.cells, p.w, p.h)) for (const pt of o.parts) if (fitsSomewhere(pt.cells, pt.w, pt.h, occ)) return true;
   return false;
 }
 let doomSig = '';
@@ -2723,11 +2722,12 @@ function cutScale(p) { return clamp(Math.min(1, (INSET - 0.3) / Math.max(p.w, p.
 function cutUI() {
   const b = $('#cutBtn'); if (!b) return;
   b.hidden = !G.cutsTotal;
-  const count = G.cutsLeft;
+  const count = '\u221e'; // unlimited scissors: show \u221e instead of the shrinking charge count
   gameText.bind($('#cutN'), 'cutsLeft', { count });
   gameText.bind(b, 'cutLabel', { count }, 'aria-label');
   const on = !!G.cut;
   b.disabled = !on && !(G.mode === 'play' && G.cutsLeft > 0 && !isFull() && !G.dropping);
+  const sb = $('#sweepBtn'); if (sb) { sb.disabled = !!G.sweep || G.mode !== 'play' || !!G.dropping || !!G.hold || !!G.cut; sb.classList.toggle('busy', !!G.sweep); }
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 function enterCutMode() {
@@ -2746,7 +2746,7 @@ function exitCutMode() {
 function returnFromCutSpot(p) { flyTo(p, p.spot, G.rackScale, 0.32, { arc: 0.6, done: () => { p.state = 'rack'; setMood(p, baseRackMood(p)); } }); }
 function chooseCutTarget(p) {
   const c = G.cut;
-  
+  if (!p.canCut) { say('hint.alreadyCut', true); SND.nope && SND.nope(); return; }
   if (c.p && c.p !== p) returnFromCutSpot(c.p);
   clearCutPreview();
   c.p = p; c.mode = 'aim'; c.sc = cutScale(p); c.hover = 0.9;
@@ -2797,21 +2797,51 @@ function cutPointerUp(e, cancelled) {
   }
   say('hint.cutAcross', true); SND.nope && SND.nope();
 }
-function seamFromStroke(p, a, b) {
-  const r = p.m.root.position, s = p.sc;
-  const ua = (a.x - r.x) / s + p.w / 2, va = (a.z - r.z) / s + p.h / 2, ub = (b.x - r.x) / s + p.w / 2, vb = (b.z - r.z) / s + p.h / 2;
-  const du = ub - ua, dv = vb - va; if (Math.hypot(du, dv) < 0.55) return null;
+function pieceCutFrame(p) { // the piece's own cell grid, measured on the geometry it is drawn with; null when that cannot be trusted
+  const g = p.m && p.m.geo;
+  if (!g || !(p.w > 0) || !(p.h > 0)) return null;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox; if (!b) return null;
+  const cw = (b.max.x - b.min.x) / p.w, ch = (b.max.z - b.min.z) / p.h;
+  if (!(cw > 0.75 && cw < 1.25 && ch > 0.75 && ch < 1.25)) return null; // a cell is about one unit; anything else is a stale measurement
+  if (Math.abs(b.min.x + p.w * cw / 2) > 0.3 || Math.abs(b.min.z + p.h * ch / 2) > 0.3) return null; // and it has to sit where the piece is centred
+  return { x0: b.min.x, z0: b.min.z, cw, ch };
+}
+function clipSegToRect(ax, ay, bx, by, x0, y0, x1, y1) { // the piece of a stroke that actually lies on the piece, or null
+  let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay;
+  const edge = (pp, q) => { if (Math.abs(pp) < 1e-9) return q >= 0; const t = q / pp; if (pp < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } return true; };
+  if (!edge(-dx, ax - x0) || !edge(dx, x1 - ax) || !edge(-dy, ay - y0) || !edge(dy, y1 - ay)) return null;
+  if (t0 > t1) return null;
+  return [ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1];
+}
+function seamFromCells(p, ua, va, ub, vb, cw, ch) { // which seam a stroke means, in the piece's own cell coordinates
+  const du = ub - ua, dv = vb - va; if (Math.hypot(du * cw, dv * ch) < 0.5) return null;
   const set = new Set(p.cells.map(c => c[0] + ',' + c[1]));
+  const nearestSeam = (want, max, joined) => { // the closest seam that really joins cells under the stroke
+    let best = null, bd = 1.01;
+    for (let k = 1; k < max; k++) if (joined(k)) { const d = Math.abs(k - want); if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
   if (Math.abs(du) >= Math.abs(dv)) {
-    const k = Math.round((va + vb) / 2); if (k < 1 || k > p.h - 1) return null;
-    const lo = Math.min(ua, ub) - 0.35, hi = Math.max(ua, ub) + 0.35;
-    for (let x = 0; x < p.w; x++) if (set.has(x + ',' + (k - 1)) && set.has(x + ',' + k) && x + 0.5 >= lo && x + 0.5 <= hi) return { axis: 'h', k };
-    return null;
+    const want = (va + vb) / 2, lo = Math.min(ua, ub) - 0.35, hi = Math.max(ua, ub) + 0.35;
+    const k = nearestSeam(want, p.h, k => { for (let x = 0; x < p.w; x++) if (set.has(x + ',' + (k - 1)) && set.has(x + ',' + k) && x + 0.5 >= lo && x + 0.5 <= hi) return true; return false; });
+    return k ? { axis: 'h', k } : null;
   }
-  const k = Math.round((ua + ub) / 2); if (k < 1 || k > p.w - 1) return null;
-  const lo = Math.min(va, vb) - 0.35, hi = Math.max(va, vb) + 0.35;
-  for (let y = 0; y < p.h; y++) if (set.has((k - 1) + ',' + y) && set.has(k + ',' + y) && y + 0.5 >= lo && y + 0.5 <= hi) return { axis: 'v', k };
-  return null;
+  const want = (ua + ub) / 2, lo = Math.min(va, vb) - 0.35, hi = Math.max(va, vb) + 0.35;
+  const k = nearestSeam(want, p.w, k => { for (let y = 0; y < p.h; y++) if (set.has((k - 1) + ',' + y) && set.has(k + ',' + y) && y + 0.5 >= lo && y + 0.5 <= hi) return true; return false; });
+  return k ? { axis: 'v', k } : null;
+}
+function seamFromStroke(p, a, b) {
+  const r = p.m.root.position, s = p.sc || 1, F = pieceCutFrame(p);
+  if (F) {
+    // 1) read in the piece's own grid: a half keeps its own coordinates, not the frame of the block it was cut from
+    const cellX = x => ((x - r.x) / s - F.x0) / F.cw, cellZ = z => ((z - r.z) / s - F.z0) / F.ch;
+    const seg = clipSegToRect(cellX(a.x), cellZ(a.z), cellX(b.x), cellZ(b.z), 0, 0, p.w, p.h);
+    const got = seg && seamFromCells(p, seg[0], seg[1], seg[2], seg[3], F.cw, F.ch);
+    if (got) return got;
+  }
+  // 2) straight off the piece's dimensions, the way it always worked, so a stroke never dies on a bad measurement
+  return seamFromCells(p, (a.x - r.x) / s + p.w / 2, (a.z - r.z) / s + p.h / 2, (b.x - r.x) / s + p.w / 2, (b.z - r.z) / s + p.h / 2, 1, 1);
 }
 function clearCutPreview() { const c = G.cut; if (c && c.preview) { dropMesh(c.preview); c.preview = null; } }
 let trailMesh = null;
@@ -2890,7 +2920,7 @@ let strands = [];
 function removeStrands() { for (const s of strands) { scene.remove(s.mesh); s.mesh.geometry.dispose(); } strands = []; }
 const STRAND_GEO = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 8); g.translate(0, 0.5, 0); return g; })();
 function startCutFx(p, seam) {
-  const c = G.cut; c.mode = 'anim'; G.cutsLeft--; cutUI(); controls(); hideGuide(); say('');
+  const c = G.cut; c.mode = 'anim'; cutUI(); controls(); hideGuide(); say(''); // unlimited scissors: the cut no longer consumes a charge
   const style = Math.random() < 0.5 ? 'scissors' : 'tear';
   const runs = seamRuns(p, seam);
   p.state = 'cutfx';
@@ -2961,6 +2991,7 @@ function updateCutFx(dt) {
       // the scissors stand on edge along the seam with the block between the blades; the pivot sits at the end of the cut so far,
       // and as the blades close, the point where they cross runs forward through the block: that far it is cut
       const bite = (F.u1 - F.u0) / F.nSnip, from = F.u0 + i * bite, cut = from + bite, back = 0.12;
+      const span = Math.max(0.001, F.u1 - F.u0), mid = (F.u0 + F.u1) / 2, fit = F.fit = clamp(span / 1.55, 0.85, 1.45); // how big the shears may get and still stay on the piece
       let open, close = 0, piv = from - back, jit = 0;
       if (F.t < T0) { const e = smooth(F.t / T0); open = lerp(0.2, 0.6, e); piv = lerp(F.u0 - 1.6, F.u0 - back, e); F.trem = 0.55; }
       else if (tau < b1) { const e = smooth(tau / b1); open = lerp(i ? 0.03 : 0.6, 0.95, e); piv = lerp(from - bite - back, from - back, i ? e : 1); F.trem = 0.7; } // opens wide and pushes in to the end of the last cut
@@ -2982,10 +3013,13 @@ function updateCutFx(dt) {
         }
       }
       if (!F.parts) {
-        const pos = seamPointWorld(F, piv, (0.02 + TOP) / 2); // the pivot, level with the middle of the block's thickness
+        // keep the shears around the middle of the piece, drifting only a little as the bite goes on
+        const prog = (i + close) / Math.max(1, F.nSnip);
+        piv = mid + (prog - 0.5) * Math.min(span * 0.4, 0.6) - back * 0.5 - (0.2 * fit) / Math.max(0.2, sc);
+        const pos = seamPointWorld(F, piv, (0.02 + TOP) / 2); // the screw rides the seam line, level with the middle of the block so the blades pass through it
         if (jit) { pos.x += (Math.random() - 0.5) * 0.016 * jit * sc; pos.y += (Math.random() - 0.5) * 0.012 * jit * sc; pos.z += (Math.random() - 0.5) * 0.016 * jit * sc; open += (Math.random() - 0.5) * 0.03 * jit; } // the blades judder against what they are biting
-        SCI.position.copy(pos); SCI.rotation.order = 'YXZ'; SCI.rotation.set(Math.PI / 4, F.seam.axis === 'v' ? -Math.PI / 2 : 0, 0); // tipped up 45°: one blade over the block, one under it, still facing the camera
-        SCI.scale.setScalar(sc * 1.45 * clamp(F.t / 0.25, 0.01, 1));
+        SCI.position.copy(pos); SCI.rotation.order = 'YXZ'; SCI.rotation.set(0.62, F.seam.axis === 'v' ? -Math.PI / 2 : 0, 0); // the blades lie along the seam line and only roll a little toward the camera: a horizontal cut keeps them horizontal, a vertical cut turns them with the line, the block itself never turns
+        SCI.scale.setScalar(sc * fit * clamp(F.t / 0.25, 0.01, 1));
         setScissors(clamp(open, 0.02, 1));
         F.shake = Math.max(0.35, F.shake - dt * 1.6); p.fxBy = lerp(p.fxBy || 0, 0, clamp(dt * 6));
         setGash(F, (i + close) / F.nSnip, 0.15, dt, true);
@@ -2995,7 +3029,7 @@ function updateCutFx(dt) {
       const k = clamp((F.t - F.tSep) / 0.5), kk = F.t - F.tSep;
       if (!F.sciOut) F.sciOut = { pos: SCI.position.clone(), dir: F.seam.axis === 'v' ? V3(0, 0, -1) : V3(-1, 0, 0) };
       SCI.position.copy(F.sciOut.pos).addScaledVector(F.sciOut.dir, easeIn(k) * 1.4 * sc).add(V3(0, easeIn(k) * 0.9 * sc, 0));
-      setScissors(lerp(0.03, 0.6, smooth(k * 2))); SCI.scale.setScalar(sc * 1.45 * (1 - k * 0.5)); if (k >= 1) SCI.visible = false;
+      setScissors(lerp(0.03, 0.6, smooth(k * 2))); SCI.scale.setScalar(sc * (F.fit || 1.45) * (1 - k * 0.5)); if (k >= 1) SCI.visible = false;
       pushApart(F, 0.44 * easeOut(kk / 0.35), 0, smoother(kk / 0.45)); F.trem = 1;
       woundAftermath(F, kk); followWound(F, dt);
       if (kk > 2.0 && !F.done) finishCut(F);
@@ -3175,7 +3209,7 @@ function snapStrands(F) {
 function performCut(p, seam) {
   const parts = partsFor(p.cells, seam.axis, seam.k);
   const sl = sliceBlock(p, p.m.geo, seam.axis, seam.k, parts);
-  const faceIdx = Math.max(0, parts.findIndex(pt => pt.cells.some(([x, y]) => x + pt.x0 === p.face.cellX && y + pt.y0 === p.face.cellZ)));
+  const faceIdx = p.face && !p.face.none ? Math.max(0, parts.findIndex(pt => pt.cells.some(([x, y]) => x + pt.x0 === p.face.cellX && y + pt.y0 === p.face.cellZ))) : -1; // a faceless piece stays faceless when cut again
   const F = G.cut.fx; F.srcW = p.w; F.srcH = p.h; F.color = p.color;
   const rootW = p.m.root.position.clone(), sc = p.sc;
   const out = parts.map((pt, i) => {
@@ -3208,6 +3242,103 @@ function finishCut(F) {
   }
   camMove(G.camGame, 0.85, smoother);
   G.cut = null; cutUI(); controls(); say();
+}
+
+/* ---------- 15c. one-click sweep: everything down to 1x1, then the faces go in the bin ---------- */
+function sweepRackPieces() { return G.pieces.filter(p => p.m && !p.pos && !p.discarded && (p.state === 'rack' || p.state === 'tween')); }
+function sweepFreeCell(p) { // the first empty board cell this piece can take
+  const n = G.N;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (fits(p, x, y)) return { x, y };
+  return null;
+}
+function sweepSplitPiece(p, out) { // cut one piece until nothing is left but single cells
+  if (!p.m || p.state === 'gone') return;
+  if (p.w * p.h <= 1) { out.push(p); return; }
+  const seam = p.w > 1 ? { axis: 'v', k: Math.floor(p.w / 2) } : { axis: 'h', k: Math.floor(p.h / 2) };
+  const saved = G.cut; G.cut = { mode: 'sweep', fx: {}, sc: p.sc || G.rackScale, p };
+  let parts = null; try { parts = performCut(p, seam); } catch (e) { parts = null; }
+  G.cut = saved;
+  if (!parts || !parts.length) { out.push(p); return; }
+  for (const q of parts) sweepSplitPiece(q, out);
+}
+function startSweep() {
+  if (G.mode !== 'play' || G.paused || G.dropping || G.hold || G.cut || G.sweep) return;
+  const live = sweepRackPieces();
+  if (!live.length) return;
+  SND.unlock && SND.unlock();
+  deselect(); hideGuide(); G.moves.length = 0;
+  G.sweep = { phase: 'cut', queue: live.filter(p => p.w * p.h > 1), voices: live.slice(), t: 0, wait: 0, drops: 0 };
+  if (!G.sweep.queue.length) { G.sweep.phase = 'place'; G.sweep.wait = 0.45; }
+  cutUI(); controls();
+}
+function endSweep() {
+  if (!G.sweep) return;
+  G.sweep = null; G.peekLid = false;
+  computeLayout(false); cutUI(); controls(); say();
+}
+function updateSweep(dt) {
+  const S = G.sweep; if (!S) return;
+  if (G.mode === 'title' || G.mode === 'intro' || G.mode === 'restart' || G.mode === 'cleared') { G.sweep = null; G.peekLid = false; cutUI(); return; }
+  if (G.mode !== 'play' && G.mode !== 'dispose') { G.peekLid = false; return; } // the beat between a full board and the discarding phase: just wait
+  if (G.mode === 'dispose' && S.phase !== 'bin') { S.phase = 'bin'; S.wait = 0.4; } // the board is full: whatever is left goes in the bin
+  if (G.paused) { G.peekLid = false; return; }
+  S.t += dt;
+  S.vt = (S.vt || 0) + dt;
+  if (S.voices && S.voices.length && S.vt >= 0.09) { // one voice per puzzle piece, laid on top of each other
+    S.vt = 0; const v = S.voices.shift();
+    try { SND.scream && SND.scream(v); } catch (e) { }
+  }
+  if (S.phase === 'cut') { // a piece bursts into single cells every beat, so the whole tray goes at once
+    if (S.t < 0.1) return;
+    S.t = 0;
+    const p = S.queue.shift();
+    if (!p) { S.phase = 'place'; S.wait = 0.3; return; }
+    const at = p.m ? p.m.root.position.clone() : V3(), col = p.color, sc = p.sc || G.rackScale;
+    const out = []; sweepSplitPiece(p, out);
+    juiceBurst(at, col, 7, 0.75, 0.06 * Math.max(0.8, sc));
+    computeLayout(false);
+    for (const q of out) { if (!q.m) continue; q.state = 'tween'; flyTo(q, q.spot, G.rackScale, 0.34, { arc: 0.5, done: () => { q.state = 'rack'; if (q.hasFace) setMood(q, 'pain', 1.1); } }); }
+    if (!S.queue.length) { S.phase = 'place'; S.wait = 0.45; }
+    return;
+  }
+  if (S.phase === 'place') { // single cells go up on the board until it is full
+    if (S.wait > 0) { S.wait -= dt; return; }
+    if (S.t < 0.12) return;
+    S.t = 0;
+    if (isFull()) { S.phase = 'bin'; S.wait = 0.5; return; }
+    const pool = G.pieces.filter(p => p.m && !p.pos && !p.discarded && p.state === 'rack' && p.w * p.h === 1);
+    if (!pool.length) { // still flying out of the last cut? what has not reached the tray yet is not surplus
+      const settling = G.pieces.some(p => p.m && !p.pos && !p.discarded && (p.state === 'tween' || p.state === 'drop' || p.state === 'held'));
+      if (settling && (S.settle = (S.settle || 0) + 0.12) < 6) return;
+      S.phase = 'bin'; S.wait = 0.45; return;
+    }
+    S.settle = 0;
+    const pick = pool.find(p => !p.hasFace) || pool.find(p => p.hasFace);
+    const cell = sweepFreeCell(pick);
+    if (!cell) { S.phase = 'bin'; S.wait = 0.45; return; }
+    putDown(pick, cell, null, true);
+    return;
+  }
+  // everything still lying around goes in, faces first; the board being full means the level is over, so nothing may stay behind
+  if (S.wait > 0) { S.wait -= dt; return; }
+  if (G.dropping || S.t < 0.12) return;
+  if (G.hold) { const hq = G.hold.p; G.hold = null; if (hq && hq.state === 'held') hq.state = 'rack'; } // a piece grabbed mid-sweep goes in too
+  const rest = G.pieces.filter(p => p.m && !p.pos && !p.discarded && (p.state === 'rack' || p.state === 'board'));
+  if (!rest.length) { // nothing settled yet? give the last few a moment before calling it done
+    const settling = G.pieces.some(p => p.m && !p.pos && !p.discarded && (p.state === 'tween' || p.state === 'drop'));
+    if (settling && (S.settle = (S.settle || 0) + dt) < 4) return;
+    endSweep(); return;
+  }
+  const bin = BIN.root.position;
+  rest.sort((a, b) => (b.hasFace ? 1 : 0) - (a.hasFace ? 1 : 0) || a.m.root.position.distanceToSquared(bin) - b.m.root.position.distanceToSquared(bin));
+  const p = rest[0];
+  if (G.mode === 'play') { // mid-level: only as much as the bin still takes without spoiling what is already inside
+    const k = (p.sc || G.rackScale) / BIN.scale * BIN_SHRINK, pose = choosePose(p, k), pts = pieceSamples(p, k, pose.q);
+    if (!(restOn(pts, pose.x, pose.z) + maxY(pts) <= BIN.H - 0.3)) { endSweep(); return; }
+  }
+  S.t = 0; S.drops++;
+  G.peekLid = true; startDrop(p);
+  if (p.drop) p.drop.dur0 = Math.min(p.drop.dur0, 0.1);
 }
 
 /* ---------- 16. sensor bin ---------- */
@@ -3807,7 +3938,7 @@ function updateGame(dt) {
   } else if (G.mode === 'beat') updateBeat(dt);
   else if (G.mode === 'cleared') { if (G.modeT > 0.9 && BIN.open < 0.05 && !G.clearShown) showClear(); }
   else if (G.mode === 'lift') updateLift(dt);
-  updateCutFx(dt); updateDoom();
+  updateCutFx(dt); updateDoom(); updateSweep(dt);
   for (const p of G.pieces) {
     if (!p.m || p.state === 'towerDone') continue;
     if (p.state === 'tween') updateTween(p, dt);
@@ -4308,6 +4439,7 @@ $('#helpBtn').addEventListener('click', () => {
   if (h && h.kind === 'unknown') { say('hint.unknown', true); return; }
   G.guide = h; if (G.guide) { showGuide(); SND.ui(); } say();
 });
+$('#sweepBtn').addEventListener('click', () => { if (G.sweep) { endSweep(); SND.ui(); return; } SND.unlock(); startSweep(); });
 $('#cutBtn').addEventListener('click', () => {
   SND.unlock();
   if (G.cut) { if (G.cut.mode !== 'anim') { exitCutMode(); SND.ui(); } return; }
@@ -4399,11 +4531,6 @@ function openRedo() {
 $('#redoBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); openRedo(); });
 $('#redoYes').addEventListener('click', () => { SND.ui(); restartLevel(); });
 $('#redoNo').addEventListener('click', () => { resumeGame(); SND.ui(); });
-// 혐규오락실: leave in place from the title, open a new tab once a level is going so it is not lost
-$('#arcadeFace').addEventListener('click', () => {
-  const f = $('#arcadeFace');
-  if (G.mode === 'title') { f.target = '_top'; f.removeAttribute('rel'); } else { f.target = '_blank'; f.rel = 'noopener'; }
-});
 $('#nextBtn').addEventListener('click', () => { SND.unlock(); SND.ui(); nextLevel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#pickDlg').classList.contains('open')) closePicker(); else if (G.paused) resumeGame(); else pauseGame(); } });
 
@@ -4532,6 +4659,16 @@ function frame(now) {
 $('#startBtn').disabled = true;
 boot(await openClearRecord());
 $('#startBtn').disabled = false;
+/* the page is ours: its name stays put whatever the language file tries to write */
+const OWN_TITLE = '拼图暴力炸';
+(function keepOwnTitle() {
+  const nodes = [...document.querySelectorAll('header h1, h2.title-name')];
+  const fix = () => {
+    if (document.title !== OWN_TITLE) document.title = OWN_TITLE;
+    for (const el of nodes) if (el.textContent !== OWN_TITLE) el.textContent = OWN_TITLE;
+  };
+  fix(); setInterval(fix, 800);
+})();
 requestAnimationFrame(frame);
 // test hooks (harmless in production)
 window.__bp = { meatTex: ci => meatTextures(ci), meatCount: () => meatCache.size, G, BINS, TOWER, STAIN, SMEAR, addStain, saveStains, drawSmears, addSmear, juiceBurst, BOARD, nextLevel, updateLift, BOARD_cs: () => BOARD.cs, setupLevel, startIntro, isFull, fits, gridWorld, putDown, startDrop, nextLevel, screenOf, BIN, camera, levelSpec, buildPuzzle, SND, resize, computeLayout, findHint, enterCutMode, chooseCutTarget, startCutFx, seamFromStroke, planeHit, cutPlaneY, saveBin, binLevelStart, towerCam, setCam, setMood, drawFace,
