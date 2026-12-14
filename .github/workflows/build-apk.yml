@@ -34,6 +34,27 @@ jobs:
       - name: 准备 www 目录
         run: node scripts/prepare-www.mjs
 
+      - name: 修正目录链接
+        run: |
+          node - <<'EOF'
+          const { readdir, readFile, writeFile } = require('node:fs/promises');
+          const { join } = require('node:path');
+          let pages = 0, urls = 0, backs = 0;
+          async function walk(dir) {
+            for (const e of await readdir(dir, { withFileTypes: true })) {
+              const p = join(dir, e.name);
+              if (e.isDirectory()) { await walk(p); continue; }
+              if (!e.name.endsWith('.html')) continue;
+              let s = await readFile(p, 'utf8');
+              const before = s;
+              s = s.replace(/(url:\s*['"])(\.\/[a-z0-9_-]+)\/(['"])/g, (m, a, b, c) => { urls++; return a + b + '/index.html' + c; });
+              s = s.replace(/href="(\.\.\/)+"/g, (m) => { backs++; return m.slice(0, -1) + 'index.html"'; });
+              if (s !== before) { await writeFile(p, s); pages++; }
+            }
+          }
+          walk('www').then(() => console.log('页面 ' + pages + ' / 入口 ' + urls + ' / 返回键 ' + backs));
+          EOF
+
       - name: 添加 Android 平台
         run: npx cap add android
 
