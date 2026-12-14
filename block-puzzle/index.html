@@ -65,6 +65,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;
 #cutBtn[aria-pressed=true]{background:#ffe6da;border-color:#ff8a5c;color:#c2452c;box-shadow:0 2px 0 #ff8a5c}
 #cutBtn:disabled{opacity:.35}
 #cutBtn.nudge{animation:nudge .9s ease-in-out infinite}
+#arcadeFace{position:absolute;z-index:11;left:calc(6px + env(safe-area-inset-left));bottom:6px;display:block;width:38px;height:38px;padding:6px;line-height:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#arcadeFace svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
 #sweepBtn{display:flex;align-items:center;gap:5px;border:1.5px solid #ead2b0;background:#fff;border-radius:999px;padding:6px 12px;
   font-weight:800;font-size:15px;color:#8a5a3a;box-shadow:0 2px 0 #ead2b0}
 #sweepBtn:disabled{opacity:.35}
@@ -135,16 +137,7 @@ html:lang(zh){font-family:system-ui,sans-serif}
 }
 #titleDlg .card,#pauseDlg .card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 </style>
-<script>/* zh-only */
-(function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
-try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
-try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
-function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.disabled=true;var par=s.closest('.lang,.langs,.lang-switch,#langWrap');if(par)par.style.display='none';}
-var els=document.querySelectorAll('a,button');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文)$/.test(t))els[i].style.display='none';}}
-if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
-setTimeout(prune,900);
-addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});})();
-</script></head>
+</head>
 <body>
 <main>
 <header>
@@ -166,7 +159,17 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   <span id="hint" role="status"></span>
   <div class="tools">
     <button id="cutBtn" aria-pressed="false" data-i18n-aria-label="cut" aria-label="가위로 자르기" data-i18n-title="cut" title="가위로 자르기" hidden><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.3 7.9 20 18.2M8.3 16.1 20 5.8"/></svg><b id="cutN"></b></button>
-    <button id="sweepBtn" title="一键扫荡：全部剪成 1×1，带脸的直接扔进垃圾桶" aria-label="一键扫荡">扫荡</button>
+    <a id="arcadeFace" href="../" data-i18n-aria-label="arcade" aria-label="혐규오락실">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
+    <g stroke="#EFF1EC" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M13.2 8.4V17.9"/><path d="M20.4 6.2V16.6"/><path d="M27.6 6.2V16.6"/><path d="M34.6 8.8V18.3"/>
+    </g>
+    <g fill="#EFF1EC"><ellipse cx="18.1" cy="25.2" rx="2" ry="2.3"/><ellipse cx="29.9" cy="25.2" rx="2" ry="2.3"/></g>
+    <path d="M19.9 32.3a4.6 4.6 0 0 0 8.2 0" fill="none" stroke="#EFF1EC" stroke-width="2.3" stroke-linecap="round"/>
+  </svg>
+</a>
+<button id="sweepBtn" title="一键扫荡：全部剪成 1×1，带脸的直接扔进垃圾桶" aria-label="一键扫荡">扫荡</button>
     <button id="helpBtn" aria-pressed="false" data-i18n="hint">힌트</button>
     <span id="count"></span>
   </div>
@@ -2111,7 +2114,7 @@ function clearPieces() {
 function setupLevel(L) {
   clearPieces(); clearPuddles();
   G.level = L; G.spec = levelSpec(L); const puz = buildPuzzle(G.spec); G.N = puz.n;
-  G.cutsTotal = G.cutsLeft = 9999;
+  G.cutsTotal = G.cutsLeft = puz.cuts || 0;
   const r = rngFrom(G.spec.seed ^ 0x5bd1e995);
   const c0 = Math.floor(r() * PALETTE.length); const colors = PALETTE.map((_, i) => (c0 + i * 5) % PALETTE.length);
   G.plan = {};
@@ -2389,7 +2392,7 @@ function fitsSomewhere(cells, w, h, occ) {
 }
 function hasPlace(p, occ) {
   if (fitsSomewhere(p.cells, p.w, p.h, occ)) return true;
-  if (p.canCut) for (const o of cutOptions(p.cells, p.w, p.h)) for (const pt of o.parts) if (fitsSomewhere(pt.cells, pt.w, pt.h, occ)) return true;
+  if (G.cutsLeft > 0 && p.canCut && !p.isPart) for (const o of cutOptions(p.cells, p.w, p.h)) for (const pt of o.parts) if (fitsSomewhere(pt.cells, pt.w, pt.h, occ)) return true;
   return false;
 }
 let doomSig = '';
@@ -2737,7 +2740,7 @@ function exitCutMode() {
 function returnFromCutSpot(p) { flyTo(p, p.spot, G.rackScale, 0.32, { arc: 0.6, done: () => { p.state = 'rack'; setMood(p, baseRackMood(p)); } }); }
 function chooseCutTarget(p) {
   const c = G.cut;
-  
+  if (!p.canCut) { say('hint.alreadyCut', true); SND.nope && SND.nope(); return; }
   if (c.p && c.p !== p) returnFromCutSpot(c.p);
   clearCutPreview();
   c.p = p; c.mode = 'aim'; c.sc = cutScale(p); c.hover = 0.9;
