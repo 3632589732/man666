@@ -390,13 +390,25 @@ var els=document.querySelectorAll('a,button');for(var i=0;i<els.length;i++){var 
 if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
 setTimeout(prune,900);
 addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('./sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('./',location.href).pathname}).catch(function(){});}}catch(e){}});})();
-</script><style>.qr-block{display:grid;gap:10px;justify-items:center;}.qr-box{width:100%;aspect-ratio:1/0.82;overflow:hidden;border:3px solid var(--ink);background:#111;}.qr-box img{width:100%;display:block;}.qr-cap{margin:0;font-size:13px;font-weight:800;text-align:center;opacity:.7;}#socialTitle{margin:0;}#supportOvl .support-sheet{width:min(100%,380px);}</style></head>
+</script><style>.qr-block{display:grid;gap:10px;justify-items:center;}.qr-box{width:100%;aspect-ratio:1/0.82;overflow:hidden;border:3px solid var(--ink);background:#111;}.qr-box img{width:100%;display:block;}.qr-cap{margin:0;font-size:13px;font-weight:800;text-align:center;opacity:.7;}#socialTitle{margin:0;}#supportOvl .support-sheet{width:min(100%,380px);}</style>
+<style>
+.appdl-btn{margin-left:8px;padding:6px 13px;border:3px solid var(--ink);background:var(--paper,#fff);color:var(--ink);font:800 13px/1.2 system-ui,sans-serif;border-radius:999px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;white-space:nowrap;}
+.appdl-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+.dlapp-body{display:flex;flex-direction:column;gap:12px;font:400 14px/1.65 system-ui,sans-serif;color:var(--ink);}
+.dlapp-body p{margin:0;}
+.dlapp-note{margin:0;padding:8px 10px;background:#fff3bf;border:2px solid #e0b400;font-weight:800;color:#7a4b00;text-align:center;}
+.dlapp-go{display:block;text-align:center;padding:13px 12px;border:3px solid var(--ink);background:#4a7cff;color:#fff;font:800 16px/1 system-ui,sans-serif;text-decoration:none;box-shadow:4px 4px 0 var(--ink);}
+.dlapp-go:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+.dlapp-tip{font-size:12px;line-height:1.5;opacity:.7;}
+</style>
+</head>
 <body>
 <div class="shell">
   <div class="top">
     <a class="brand" id="brand" aria-label="혐규오락실" data-i18n-aria-label="site.title"><span class="brand-tag" aria-hidden="true" lang="ko"><span>혐</span><span>규</span></span><span data-i18n="site.arcade">오락실</span></a>
     <span id="crackNote" style="margin-left:12px;padding:5px 11px;border-radius:999px;background:#fff3bf;color:#7a4b00;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap">※ 部分小游戏限制已破解</span>
     <div class="top-controls">
+      <button class="appdl-btn" id="dlAppBtn" type="button" aria-haspopup="dialog" aria-controls="dlAppOvl" title="下载纯离线安卓 App">📱 下载 App</button>
     </div>
   </div>
 
@@ -2857,6 +2869,25 @@ if (GAMES.length % 2 === 1) {
 })();
 </script>
 <script>(function(){var b=document.getElementById('socialBtn'),d=document.getElementById('socialOvl'),c=document.getElementById('socialClose');if(!b||!d)return;
+b.addEventListener('click',function(e){e.preventDefault();if(d.showModal)d.showModal();else d.setAttribute('open','');});
+if(c)c.addEventListener('click',function(){if(d.close)d.close();else d.removeAttribute('open');});
+d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();else d.removeAttribute('open');}});})();</script>
+
+<dialog class="support-ovl" id="dlAppOvl" aria-labelledby="dlAppTitle">
+  <div class="support-sheet">
+    <div class="support-method-header">
+      <h2 id="dlAppTitle">游戏厅 App</h2>
+      <button class="support-close" id="dlAppClose" type="button" aria-label="关闭"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="dlapp-body">
+      <p>这是整站打包好的安卓安装包，28 个小游戏全部装在包里，<strong>装好之后不用联网也能玩</strong>。</p>
+      <p class="dlapp-note">如果无法下载 App，请稍后重试。</p>
+      <a class="dlapp-go" id="dlAppLink" href="https://yuju.99kpk.top:81/pan/3562/app-debug.apk" rel="noopener">下载 APK</a>
+      <p class="dlapp-tip">安装包约 30 MB。下载后点开安装；系统提示「未知来源」时，选择允许即可。手机上已经装过网页版的话，两个可以同时存在。</p>
+    </div>
+  </div>
+</dialog>
+<script>(function(){var b=document.getElementById('dlAppBtn'),d=document.getElementById('dlAppOvl'),c=document.getElementById('dlAppClose');if(!b||!d)return;if(location.hostname==='localhost'||location.protocol==='capacitor:'||location.protocol==='file:'){b.style.display='none';return;}
 b.addEventListener('click',function(e){e.preventDefault();if(d.showModal)d.showModal();else d.setAttribute('open','');});
 if(c)c.addEventListener('click',function(){if(d.close)d.close();else d.removeAttribute('open');});
 d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();else d.removeAttribute('open');}});})();</script>
