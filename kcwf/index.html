@@ -423,19 +423,16 @@ html:not(:lang(ko)) #cutsub{word-break:normal;overflow-wrap:break-word}
  html:not(:lang(ko)) #candidate-private,html:not(:lang(ko)) #candidate-reject{line-height:1.15}
 }
 </style>
-<script>/* zh-only + sw */
+<script>/* zh-only */
 (function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
-var OK=/^(zh|zh-Hans|zh-CN)$/;
 try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
-function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.style.display='none';var par=s.closest('.lang,.langs,.lang-switch,.langs-switch,#langWrap,#lang');if(par)par.style.display='none';}
-var els=document.querySelectorAll('a,button,span[role=button],li');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文|简体中文|中文)$/.test(t)&&els[i].closest('select')===null){els[i].style.display='none';}}}
+function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.disabled=true;var par=s.closest('.lang,.langs,.lang-switch,#langWrap');if(par)par.style.display='none';}
+var els=document.querySelectorAll('a,button');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文)$/.test(t))els[i].style.display='none';}}
 if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
 setTimeout(prune,900);
-addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});
-})();
-</script>
-</head>
+addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});})();
+</script></head>
 <body>
 <canvas id="gl" tabindex="0" aria-label="한국창작인복지재단 작업장"></canvas>
 <canvas id="lens" aria-hidden="true"></canvas>
@@ -8796,7 +8793,7 @@ function updateAct2(){ // 보조 버튼: 안전화는 양발 구르기, 집게�
  el.hidden=!show;$('hud').classList.toggle('a2',show);el.children[0].textContent=lab;el.children[1].textContent=sub;el.classList.toggle('off',!ok);el.classList.toggle('on',on);el.classList.toggle('refill',refill);el.classList.toggle('nudge',nd);el.setAttribute('aria-label',say);
 }
 // 봉투·흡입기 통에 담아 두고 아직 처리하지 않은 것이 있으면 장비를 바꾸지 못한다. 까닭을 글로 돌려준다 ('' = 담아 둔 게 없다)
-const stashWhy=()=>'';const _so=()=>'';S.tool==='tong'?(!tongCollecting()?kcText("묶은 봉투를 다 밟아야 장비를 바꿀 수 있습니다"):TG.in.length||TG.held.length?kcText("봉투에 담긴 것부터 밟아야 장비를 바꿀 수 있습니다"):''):S.tool==='vac'?(VC.gr>0?kcText("다 갈릴 때까지는 장비를 바꿀 수 없습니다"):VC.tank.length?kcText("흡입기 통에 담긴 것부터 갈아야 장비를 바꿀 수 있습니다"):''):'';
+const stashWhy=()=>'';const _so=()=>S.tool==='tong'?(!tongCollecting()?kcText("묶은 봉투를 다 밟아야 장비를 바꿀 수 있습니다"):TG.in.length||TG.held.length?kcText("봉투에 담긴 것부터 밟아야 장비를 바꿀 수 있습니다"):''):S.tool==='vac'?(VC.gr>0?kcText("다 갈릴 때까지는 장비를 바꿀 수 없습니다"):VC.tank.length?kcText("흡입기 통에 담긴 것부터 갈아야 장비를 바꿀 수 있습니다"):''):'';
 const switchBlock=()=>stashWhy()||(stompLocked()||TD.on||shovelLocked()||tool2Locked()?kcText("하던 동작이 끝나면 장비를 바꿀 수 있습니다"):''); // 지금 장비를 못 바꾸는 까닭 ('' = 바꿀 수 있다)
 const stashOnly=()=>EX.on&&EX.phase==='run'&&!EX.free&&(S.tool==='tong'?TG.in.length>0&&!TG.held.length&&tongCollecting():S.tool==='vac'&&VC.tank.length>0&&VC.gr===0); // 철수: 바닥은 비었고 봉투·통에 담긴 것만 남았다
 const exToolBusy=()=>S.tool==='hand'?HG.ph!=='idle':S.tool==='boot'?stompLocked()||TD.on:S.tool==='shovel'?shovelLocked()||SH.binDrain>0:S.tool==='tong'?TG.ph!=='idle':S.tool==='vac'?VC.gr>0:false; // 철수: 들고 있는 장비가 아직 동작 중인가 (손을 털어 내는 중 · 발을 떼는 중 · 봉투를 내던지는 중 …)

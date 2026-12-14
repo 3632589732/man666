@@ -10,10 +10,10 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="에스팀랩">
   <meta property="og:description" content="32문항으로 알아보는 나의 자존감 지수">
-  <meta property="og:image" content="https://aaffffffffff123-lang.github.io/self-esteem-meter/og.png">
+  <meta property="og:image" content="../self-esteem-meter/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://aaffffffffff123-lang.github.io/self-esteem-meter/">
+  <meta property="og:url" content="../self-esteem-meter/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="esteem-i18n.js" as="script">
   <title>에스팀랩</title>
@@ -895,19 +895,16 @@ a.care-card:active { transform: scale(.985); }
 html:is(:lang(ja),:lang(zh)) :is(p, strong, small, h1, .bubble, .choice, .vs-ans, .traits li, .care-name, .types, .goal, .r-who, .ob-title) { word-break: normal; overflow-wrap: anywhere; }
 @media (max-width: 370px) { .chat-head { gap: 4px; padding-inline: 8px; } .chat-head .language-choice { max-width: 65px; } .result-head .brand-name { font-size: 16px; } }
 </style>
-<script>/* zh-only + sw */
+<script>/* zh-only */
 (function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
-var OK=/^(zh|zh-Hans|zh-CN)$/;
 try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
-function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.style.display='none';var par=s.closest('.lang,.langs,.lang-switch,.langs-switch,#langWrap,#lang');if(par)par.style.display='none';}
-var els=document.querySelectorAll('a,button,span[role=button],li');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文|简体中文|中文)$/.test(t)&&els[i].closest('select')===null){els[i].style.display='none';}}}
+function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.disabled=true;var par=s.closest('.lang,.langs,.lang-switch,#langWrap');if(par)par.style.display='none';}
+var els=document.querySelectorAll('a,button');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文)$/.test(t))els[i].style.display='none';}}
 if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
 setTimeout(prune,900);
-addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});
-})();
-</script>
-</head>
+addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});})();
+</script></head>
 <body>
 <div class="app" id="app">
 
@@ -919,7 +916,7 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
 
   <section class="screen welcome" id="welcome" hidden aria-label="시작">
     <header class="appbar">
-      <a class="arcade-face arcade-face--intro" href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
+      <a class="arcade-face arcade-face--intro" href="../" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
         <svg viewBox="0 0 48 48" aria-hidden="true">
             <path d="M24 3.2C30 3.3 36.8 5.8 40.5 10.5C44 14.9 45.7 22.5 44.5 28.5C43.2 34.7 38.7 39.6 33 42.3C27.4 45 20.9 45.8 15.1 43.2C9.2 40.6 5.1 36.6 3.8 30.5C2.5 24.5 3.4 17.4 7.5 12C11.6 6.7 17.9 3.1 24 3.2Z" fill="#FF5F91" stroke="#7A355E" stroke-width="1.5"/>
             <path d="M12.9 9.5v8.1M20 7.2v9.5M27.4 6.4v10.1M35 9v9" fill="none" stroke="#FFF6F9" stroke-width="2.25" stroke-linecap="round"/>
@@ -955,7 +952,7 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   <section class="screen chat" id="chat" hidden aria-label="측정">
     <header class="appbar chat-head">
       <div class="coach"><div class="avatar" id="head-avatar"></div><div><div class="coach-name">온이</div><div class="coach-sub">마음 코치</div></div></div>
-      <a class="arcade-face arcade-face--chat" href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
+      <a class="arcade-face arcade-face--chat" href="../" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
         <svg viewBox="0 0 48 48" aria-hidden="true">
             <path d="M24 3.2C30 3.3 36.8 5.8 40.5 10.5C44 14.9 45.7 22.5 44.5 28.5C43.2 34.7 38.7 39.6 33 42.3C27.4 45 20.9 45.8 15.1 43.2C9.2 40.6 5.1 36.6 3.8 30.5C2.5 24.5 3.4 17.4 7.5 12C11.6 6.7 17.9 3.1 24 3.2Z" fill="#FF5F91" stroke="#7A355E" stroke-width="1.5"/>
             <path d="M12.9 9.5v8.1M20 7.2v9.5M27.4 6.4v10.1M35 9v9" fill="none" stroke="#FFF6F9" stroke-width="2.25" stroke-linecap="round"/>
@@ -986,7 +983,7 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   <section class="screen result" id="result" hidden aria-label="결과">
     <header class="appbar result-head">
       <div class="brand"><img class="brand-icon" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF8AB2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF4A7D%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22ft%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFFFFF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23D6E1EC%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22fb%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF97A4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C8163A%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23fg%29%22%2F%3E%3Cg%20transform%3D%22rotate%2830%2032%2034%29%22%3E%3Crect%20x%3D%2226.5%22%20y%3D%2215%22%20width%3D%2211%22%20height%3D%2236%22%20rx%3D%225.5%22%20fill%3D%22url%28%23ft%29%22%2F%3E%3Crect%20x%3D%2230.3%22%20y%3D%2230%22%20width%3D%223.4%22%20height%3D%2220%22%20rx%3D%221.7%22%20fill%3D%22%23E8304B%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2250.5%22%20r%3D%228%22%20fill%3D%22url%28%23ft%29%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2250.5%22%20r%3D%226.3%22%20fill%3D%22url%28%23fb%29%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2248.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%2F%3E%3Ccircle%20cx%3D%2227.4%22%20cy%3D%2216%22%20r%3D%225.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2236.6%22%20cy%3D%2216%22%20r%3D%225.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2216.8%22%20r%3D%222.6%22%20fill%3D%22%232A1F3D%22%2F%3E%3Ccircle%20cx%3D%2237.2%22%20cy%3D%2216.8%22%20r%3D%222.6%22%20fill%3D%22%232A1F3D%22%2F%3E%3Cpath%20d%3D%22M22.5%209.5%20Q27%207%2031%209%20M33%209%20Q37%207%2041.5%209.5%22%20fill%3D%22none%22%20stroke%3D%22%233B2A55%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><span class="brand-name">에스팀랩</span></div>
-      <a class="arcade-face arcade-face--outro" href="https://aaffffffffff123-lang.github.io/arcade/" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
+      <a class="arcade-face arcade-face--outro" href="../" target="_blank" rel="noopener noreferrer" aria-label="다른 게임 보기">
       <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M24 3.2C30 3.3 36.8 5.8 40.5 10.5C44 14.9 45.7 22.5 44.5 28.5C43.2 34.7 38.7 39.6 33 42.3C27.4 45 20.9 45.8 15.1 43.2C9.2 40.6 5.1 36.6 3.8 30.5C2.5 24.5 3.4 17.4 7.5 12C11.6 6.7 17.9 3.1 24 3.2Z" fill="#FF5F91" stroke="#7A355E" stroke-width="1.5"/>
           <path d="M12.9 9.5v8.1M20 7.2v9.5M27.4 6.4v10.1M35 9v9" fill="none" stroke="#FFF6F9" stroke-width="2.25" stroke-linecap="round"/>
@@ -1453,7 +1450,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = ms => new Promise(r => setTimeout(r, RM.matches ? Math.min(ms, 90) : ms));
 const realWait = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const BASE_URL = 'https://aaffffffffff123-lang.github.io/self-esteem-meter/';
+const BASE_URL = '../self-esteem-meter/';
 const UA = navigator.userAgent || '';
 const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(UA);
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
@@ -2840,7 +2837,7 @@ async function helpSheet(d) {
           <span class="care-art" aria-hidden="true">${careArt('grow')}</span>
           <span class="care-copy"><strong class="care-name">${esteemText("나 기르기")}</strong><span class="care-action">${esteemText("시작하기{0}", IC.out)}</span></span>
         </a>`,
-    `<a class="care-card care-love" href="https://aaffffffffff123-lang.github.io/selflove/" target="_blank" rel="noopener noreferrer" aria-label="${esteemText("스스로를 사랑하기 시작하기 (새 탭)")}">
+    `<a class="care-card care-love" href="../selflove/" target="_blank" rel="noopener noreferrer" aria-label="${esteemText("스스로를 사랑하기 시작하기 (새 탭)")}">
           <span class="care-art" aria-hidden="true">${careArt('love')}</span>
           <span class="care-copy"><strong class="care-name">${esteemText("스스로를 사랑하기")}</strong><span class="care-action">${esteemText("시작하기{0}", IC.out)}</span></span>
         </a>`,
@@ -2900,7 +2897,7 @@ async function helpSheet(d) {
 }
 
 // ===== 공유 =====
-const SELF_URL = 'https://aaffffffffff123-lang.github.io/self-cultivation/';
+const SELF_URL = '../self-cultivation/';
 // 닉네임은 주소 # 뒤에 붙여 보냄 — # 뒤는 서버로 전송되지 않음 (나 기르기에서 읽자마자 지움)
 const selfURL = () => SELF_URL + (S.name ? '#n=' + encodeURIComponent(S.name) : '');
 function pageBase() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : BASE_URL; }

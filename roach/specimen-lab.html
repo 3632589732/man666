@@ -39,20 +39,17 @@ button{font:inherit;border:0;color:inherit;-webkit-tap-highlight-color:transpare
 @media(max-width:720px){.tool{min-width:57px;height:45px;font-size:10px}#hint{max-width:62vw;bottom:calc(70px + env(safe-area-inset-bottom))}#side{bottom:calc(69px + env(safe-area-inset-bottom))}.action{padding:8px 11px;font-size:10px}}
 @media(max-height:600px){.tool{height:41px}#toolbar{bottom:calc(6px + env(safe-area-inset-bottom))}#side,#hint{bottom:calc(58px + env(safe-area-inset-bottom))}}
 </style>
-<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons"}}</script>
-<script>/* zh-only + sw */
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<script>/* zh-only */
 (function(){try{Object.defineProperty(navigator,'language',{get:function(){return 'zh-CN'},configurable:true});Object.defineProperty(navigator,'languages',{get:function(){return ['zh-CN','zh-Hans','zh']},configurable:true});}catch(e){}
-var OK=/^(zh|zh-Hans|zh-CN)$/;
 try{var _s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(/lang/i.test(String(k))&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))v='zh-Hans';}catch(e){}return _s.call(this,k,v);};}catch(e){}
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);if(k&&/lang/i.test(k)&&/^(auto|ko|en|ja|zh-Hans|zh-Hant|zh-CN|zh-TW|zh)$/.test(String(v)))localStorage.setItem(k,'zh-Hans');}}catch(e){}
-function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.style.display='none';var par=s.closest('.lang,.langs,.lang-switch,.langs-switch,#langWrap,#lang');if(par)par.style.display='none';}
-var els=document.querySelectorAll('a,button,span[role=button],li');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文|简体中文|中文)$/.test(t)&&els[i].closest('select')===null){els[i].style.display='none';}}}
+function prune(){var ss=document.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i],opts=s.options,has=false;for(var j=0;j<opts.length;j++){if(/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))has=true;}if(!has)continue;for(var j=opts.length-1;j>=0;j--){if(!/^(zh-Hans|zh-CN|zh)$/.test(opts[j].value))s.remove(j);}try{s.value='zh-Hans';}catch(e){}s.disabled=true;var par=s.closest('.lang,.langs,.lang-switch,#langWrap');if(par)par.style.display='none';}
+var els=document.querySelectorAll('a,button');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(/^(한국어|English|日本語|繁體中文)$/.test(t))els[i].style.display='none';}}
 if(document.readyState!=='loading')setTimeout(prune,60);else document.addEventListener('DOMContentLoaded',function(){setTimeout(prune,60);});
 setTimeout(prune,900);
-addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});
-})();
-</script>
-</head>
+addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('../sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('../',location.href).pathname}).catch(function(){});}}catch(e){}});})();
+</script></head>
 <body>
 <div id="specimenLabRoot">
 <canvas id="gl"></canvas>
