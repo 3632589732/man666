@@ -1,0 +1,10 @@
+{
+  "appId": "com.man666.arcade",
+  "appName": "游戏厅",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
