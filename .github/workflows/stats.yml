@@ -2,7 +2,7 @@ name: 统计快照
 
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,7 @@ jobs:
 
       - name: 抓取统计
         run: |
+          mkdir -p stats
           curl -sS --max-time 30 \
             "https://yunju.99kpk.top/API/tj_tjlb.php?appid=3562&key=1797089978" \
             -o raw.json || true
@@ -34,20 +35,19 @@ jobs:
               print('接口返回失败，本次跳过')
               sys.exit(0)
           d['updated'] = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')
-          json.dump(d, open('stats.json', 'w', encoding='utf-8'), ensure_ascii=False)
+          json.dump(d, open('stats/stats.json', 'w', encoding='utf-8'), ensure_ascii=False)
           print('更新成功: 今日', d['daystart'], '/ 本月', d['monthstart'])
           EOF
 
-      - name: 提交 stats.json
+      - name: 提交 stats/stats.json
         run: |
           rm -f raw.json
           git config user.name "stats-bot"
           git config user.email "stats-bot@users.noreply.github.com"
-          git add stats.json
+          git add stats/stats.json
           if git diff --cached --quiet; then
             echo "数据无变化"
             exit 0
           fi
-          git pull --rebase --autostash || true
           git commit -m "stats: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push || (git pull --rebase --autostash && git push)

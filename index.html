@@ -2926,10 +2926,10 @@ d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();els
         <div><span>今月启动</span><b id="vMon">–</b></div>
         <div><span>今日启动</span><b id="vDay">–</b></div>
       </div>
-      <p class="crack-tip" id="statFoot">数据每 20 分钟刷新一次</p>
+      <p class="crack-tip" id="statFoot">数据每 5 分钟尝试刷新一次</p>
       <div class="stnote">
         <p><em>计数方式</em>每打开或刷新一次网页，立即记 1 次启动（实时生效，刷新也算）。</p>
-        <p><em>更新规律</em>数字由 GitHub 每 20 分钟抓取一次，即每小时的 <b>00 分、20 分、40 分</b>。</p>
+        <p><em>更新规律</em>数字由 GitHub 每 5 分钟尝试抓取一次，即每小时 <b>00、05、10 … 55 分</b>（GitHub 不保证准点，可能延后）。</p>
         <p><em>当前状态</em><span id="statFoot">最后刷新：–</span></p>
       </div>
       <button id="statReload" type="button">重新加载</button>
@@ -2951,13 +2951,13 @@ if(m){
   var hh=new Date(ts),lab;
   try{lab=hh.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});}catch(e){lab=null;}
   if(!lab){var z=new Date(ts+8*3600*1000);lab=('0'+(z.getUTCMonth()+1)).slice(-2)+'-'+('0'+z.getUTCDate()).slice(-2)+' '+('0'+z.getUTCHours()).slice(-2)+':'+('0'+z.getUTCMinutes()).slice(-2);}
-  t='最后刷新：'+lab;
+  t='最后刷新：'+lab+'（每 5 分钟尝试刷新）';
   if(Date.now()-ts>3600*1000)t+='  ⚠ 已超过 1 小时';
 }
 f.textContent=t;}
 function bad(){var f=document.getElementById('statFoot');if(f)f.textContent='暂时拿不到统计数据，稍后再试';}
 function load(){
-fetch('./stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){if(!d||d.code==='-1')throw 0;fill(d);}).catch(function(){
+fetch('./stats/stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){if(!d||d.code==='-1')throw 0;fill(d);}).catch(function(){
 fetch('https://yunju.99kpk.top/API/tj_tjlb.php?appid='+APPID+'&key='+KEY+'&_='+Date.now()).then(function(r){return r.json();}).then(function(d){if(d&&d.code==='1')fill(d);else throw 0;}).catch(bad);});}
 if(bt)bt.addEventListener('click',function(){if(dl){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');}});
 if(cl)cl.addEventListener('click',function(){if(dl){if(dl.close)dl.close();else dl.removeAttribute('open');}});
