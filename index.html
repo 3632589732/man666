@@ -405,6 +405,17 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
 .crack-tip{margin:10px 0 0;font:400 12px/1.5 system-ui,sans-serif;opacity:.6;}
 </style>
 
+<style>
+.statbar{width:100%;display:flex;justify-content:center;align-items:center;margin:0 0 12px;}
+#statBtn{display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border:2px solid var(--ink,#1d1d1f);border-radius:999px;background:var(--paper,#fff);color:var(--ink,#1d1d1f);font:700 12px/1.3 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#1d1d1f);}
+#statBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink,#1d1d1f);}
+#statBtn b{font-weight:800;color:#1f7a4d;}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px;}
+.stgrid>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:2px solid rgba(0,0,0,.12);border-radius:12px;background:rgba(0,0,0,.02);}
+.stgrid span{font:600 11px/1.3 system-ui,sans-serif;opacity:.6;}
+.stgrid b{font:800 20px/1.2 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+#statReload{align-self:center;margin-top:10px;padding:9px 18px;border:2px solid var(--ink,#1d1d1f);border-radius:999px;background:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#1d1d1f);}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -413,6 +424,10 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
     <button id="crackNote" type="button" aria-haspopup="dialog" aria-controls="crackOvl">🔓 点击破解游戏查看</button>
     <div class="top-controls">
     </div>
+  </div>
+
+  <div class="statbar">
+    <button id="statBtn" type="button" aria-haspopup="dialog" aria-controls="statOvl">📊 今日启动 <b id="statD">0</b> · 本月 <b id="statM">0</b></button>
   </div>
 
   <div class="stage" id="stage">
@@ -2891,5 +2906,40 @@ d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();els
 b.addEventListener('click',function(e){e.preventDefault();if(d.showModal)d.showModal();else d.setAttribute('open','');});
 if(c)c.addEventListener('click',function(){if(d.close)d.close();else d.removeAttribute('open');});
 d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();else d.removeAttribute('open');}});})();</script>
+
+<dialog class="support-ovl" id="statOvl" aria-labelledby="statTitle">
+  <div class="support-sheet crack-sheet">
+    <div class="support-method-header">
+      <h2 id="statTitle">启动统计</h2>
+      <button class="support-close" id="statClose" type="button" aria-label="关闭"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="crack-body">
+      <div class="stgrid">
+        <div><span>今日启动</span><b id="vDay">–</b></div>
+        <div><span>今月启动</span><b id="vMon">–</b></div>
+        <div><span>总启动</span><b id="vUp">–</b></div>
+        <div><span>总用户</span><b id="vUser">–</b></div>
+      </div>
+      <p class="crack-tip" id="statFoot">数据每 20 分钟刷新一次</p>
+      <button id="statReload" type="button">重新加载</button>
+    </div>
+  </div>
+</dialog>
+<script>(function(){
+var APPID='3562',KEY='1797089978';
+try{(new Image()).src='https://yunju.99kpk.top/API/tj_add.php?appid='+APPID+'&key='+KEY+'&_='+Date.now();}catch(e){}
+var bt=document.getElementById('statBtn'),dl=document.getElementById('statOvl'),cl=document.getElementById('statClose'),rl=document.getElementById('statReload');
+function T(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='null')?'–':v;}
+function fill(d){T('statD',d.daystart);T('statM',d.monthstart);T('vDay',d.daystart);T('vMon',d.monthstart);T('vUp',d.up);T('vUser',d.user);
+var f=document.getElementById('statFoot');if(f){var t=d.updated?('数据更新于 '+d.updated):'数据每 20 分钟刷新一次';try{var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(d.updated||'');if(m){var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);if(Date.now()-ts>3600*1000)t+='（超过 1 小时，可能已过期）';}}catch(e){}f.textContent=t;}}
+function bad(){var f=document.getElementById('statFoot');if(f)f.textContent='暂时拿不到统计数据，稍后再试';}
+function load(){
+fetch('./stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){if(!d||d.code==='-1')throw 0;fill(d);}).catch(function(){
+fetch('https://yunju.99kpk.top/API/tj_tjlb.php?appid='+APPID+'&key='+KEY+'&_='+Date.now()).then(function(r){return r.json();}).then(function(d){if(d&&d.code==='1')fill(d);else throw 0;}).catch(bad);});}
+if(bt)bt.addEventListener('click',function(){if(dl){if(dl.showModal)dl.showModal();else dl.setAttribute('open','');}});
+if(cl)cl.addEventListener('click',function(){if(dl){if(dl.close)dl.close();else dl.removeAttribute('open');}});
+if(rl)rl.addEventListener('click',load);
+if(dl)dl.addEventListener('click',function(e){if(e.target===dl){if(dl.close)dl.close();else dl.removeAttribute('open');}});
+load();})();</script>
 </body>
 </html>
