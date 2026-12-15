@@ -410,11 +410,18 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
 #statBtn{display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border:2px solid var(--ink,#1d1d1f);border-radius:999px;background:var(--paper,#fff);color:var(--ink,#1d1d1f);font:700 12px/1.3 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#1d1d1f);}
 #statBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink,#1d1d1f);}
 #statBtn b{font-weight:800;color:#1f7a4d;}
-.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px;}
+#statBtn i{font-style:normal;font-weight:600;font-size:11px;opacity:.55;}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px;}
 .stgrid>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:2px solid rgba(0,0,0,.12);border-radius:12px;background:rgba(0,0,0,.02);}
 .stgrid span{font:600 11px/1.3 system-ui,sans-serif;opacity:.6;}
-.stgrid b{font:800 20px/1.2 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+.stgrid b{font:800 19px/1.2 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
 #statReload{align-self:center;margin-top:10px;padding:9px 18px;border:2px solid var(--ink,#1d1d1f);border-radius:999px;background:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink,#1d1d1f);}
+</style>
+<style>.stnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.035);}
+.stnote p{margin:0 0 6px;font:400 12.5px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;opacity:.85;}
+.stnote p:last-child{margin-bottom:0;}
+.stnote em{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:#fff3bf;color:#7a4b00;font-style:normal;font-weight:700;font-size:11px;}
+.stnote b{font-weight:800;color:#1f7a4d;}
 </style>
 </head>
 <body>
@@ -427,7 +434,7 @@ addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=ne
   </div>
 
   <div class="statbar">
-    <button id="statBtn" type="button" aria-haspopup="dialog" aria-controls="statOvl">📊 今日启动 <b id="statD">0</b> · 本月 <b id="statM">0</b></button>
+    <button id="statBtn" type="button" aria-haspopup="dialog" aria-controls="statOvl">📊 今日启动 <b id="statD">0</b> <i>点击查看详情 ›</i></button>
   </div>
 
   <div class="stage" id="stage">
@@ -2915,12 +2922,16 @@ d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();els
     </div>
     <div class="crack-body">
       <div class="stgrid">
-        <div><span>今日启动</span><b id="vDay">–</b></div>
-        <div><span>今月启动</span><b id="vMon">–</b></div>
         <div><span>总启动</span><b id="vUp">–</b></div>
-        <div><span>总用户</span><b id="vUser">–</b></div>
+        <div><span>今月启动</span><b id="vMon">–</b></div>
+        <div><span>今日启动</span><b id="vDay">–</b></div>
       </div>
       <p class="crack-tip" id="statFoot">数据每 20 分钟刷新一次</p>
+      <div class="stnote">
+        <p><em>计数方式</em>每打开或刷新一次网页，立即记 1 次启动（实时生效，刷新也算）。</p>
+        <p><em>更新规律</em>数字由 GitHub 每 20 分钟抓取一次，即每小时的 <b>00 分、20 分、40 分</b>。</p>
+        <p><em>当前状态</em><span id="statFoot">最后刷新：–</span></p>
+      </div>
       <button id="statReload" type="button">重新加载</button>
     </div>
   </div>
@@ -2930,8 +2941,20 @@ var APPID='3562',KEY='1797089978';
 try{(new Image()).src='https://yunju.99kpk.top/API/tj_add.php?appid='+APPID+'&key='+KEY+'&_='+Date.now();}catch(e){}
 var bt=document.getElementById('statBtn'),dl=document.getElementById('statOvl'),cl=document.getElementById('statClose'),rl=document.getElementById('statReload');
 function T(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='null')?'–':v;}
-function fill(d){T('statD',d.daystart);T('statM',d.monthstart);T('vDay',d.daystart);T('vMon',d.monthstart);T('vUp',d.up);T('vUser',d.user);
-var f=document.getElementById('statFoot');if(f){var t=d.updated?('数据更新于 '+d.updated):'数据每 20 分钟刷新一次';try{var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(d.updated||'');if(m){var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);if(Date.now()-ts>3600*1000)t+='（超过 1 小时，可能已过期）';}}catch(e){}f.textContent=t;}}
+function fill(d){
+T('statD',d.daystart);T('vUp',d.up);T('vMon',d.monthstart);T('vDay',d.daystart);
+var f=document.getElementById('statFoot');if(!f)return;
+var t='最后刷新：–';
+var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(d.updated||'');
+if(m){
+  var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+  var hh=new Date(ts),lab;
+  try{lab=hh.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});}catch(e){lab=null;}
+  if(!lab){var z=new Date(ts+8*3600*1000);lab=('0'+(z.getUTCMonth()+1)).slice(-2)+'-'+('0'+z.getUTCDate()).slice(-2)+' '+('0'+z.getUTCHours()).slice(-2)+':'+('0'+z.getUTCMinutes()).slice(-2);}
+  t='最后刷新：'+lab;
+  if(Date.now()-ts>3600*1000)t+='  ⚠ 已超过 1 小时';
+}
+f.textContent=t;}
 function bad(){var f=document.getElementById('statFoot');if(f)f.textContent='暂时拿不到统计数据，稍后再试';}
 function load(){
 fetch('./stats.json?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){if(!d||d.code==='-1')throw 0;fill(d);}).catch(function(){
