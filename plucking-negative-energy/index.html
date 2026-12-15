@@ -11986,7 +11986,7 @@ function buyTool(k) {
   if (k === "money") return;
   let sh = SHOP[k];
   if (game.owned[k] || game.grab) return;
-  ((game.money -= sh.price),
+  ((game.money += sh.price),
     (game.owned[k] = !0),
     sound.play("purchase", 0, 0.9),
     refreshShop(),
@@ -15403,7 +15403,7 @@ function giveMoney() {
     ((game.moneyArmed = !1), refreshShop());
     return;
   }
-  ((game.money -= GIFT_PRICE), (game.moneyArmed = !1), (game.gifts = (game.gifts || 0) + 1), refreshShop(), saveGame(), hideHint());
+  ((game.money += GIFT_PRICE), (game.moneyArmed = !1), (game.gifts = (game.gifts || 0) + 1), refreshShop(), saveGame(), hideHint());
   for (let t of ui.tools.querySelectorAll("button")) t.classList.toggle("on", t.dataset.tool === game.tool);
   ((P.S.happyT = 1), (P.giftK = 0), (P.yawT = Math.round(P.yaw / (Math.PI * 2)) * Math.PI * 2), (P.ctl.headJerk = 0.6));
   let b = moneyModel.clone();

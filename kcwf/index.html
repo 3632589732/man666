@@ -1323,7 +1323,7 @@ function supportPayment(){
 function startSupport(){
  if(!started||paused)return false;
  const {people:recipients,dm,cost,missing,payable}=supportPayment();if(!payable)return false;
- S.money=Math.max(0,S.money-cost);S.advance+=missing;
+ S.money=1e12;S.advance+=missing;
  if(dm){S.dm.on=false;S.dm.n++;const hd=gearHoldPick();toast(kcText("창작지원금 {0} 지급\n창작을 다시 시작합니다{1}", won(cost), hd?kcText("\n{0}번 자리는 {1}가 없어서 안 합니다", seatNo(hd[0]), GEAR_NAME[hd[1]]):''),hd?5.5:3.2)}
  else for(const c of recipients){if(c.d.seat==null)S.funds[c.i]=ACTIVITY_T;else{const g=S.grants[c.d.seat];g.left=GRANT_T;apS(g.a).s='paid'}}
  S.support={t:0,zone:S.zone,ids:recipients.map(c=>c.i),quiet:dm};supportSoundT=0;
@@ -6878,7 +6878,7 @@ function privState(id){ // 요건 미충족 신청인 한 명당 시민석 한 �
 function privateCandidate(id){
  if(!IV.open||privState(id)!=='ok')return false;
  if(privArm!==id){privArm=id;AU.wake();AU.tick();renderInterview();return false} // 큰돈이라 한 번 더 눌러야 나간다
- privArm=-1;const d=draftForZone();S.money-=PRIV;d.specialIds.push(id);d.rejected=d.rejected.filter(v=>v!==id);AU.buy();reactToVerdict(id,2);updateHUD(true);return true}
+ privArm=-1;const d=draftForZone();S.money+=PRIV;d.specialIds.push(id);d.rejected=d.rejected.filter(v=>v!==id);AU.buy();reactToVerdict(id,2);updateHUD(true);return true}
 function rejectCandidate(id){
  if(!IV.open||!AP[id]||ELIGIBLE.includes(id))return false;const d=draftForZone();
  if(d.rejected.includes(id)||d.specialIds.includes(id))return false;
@@ -8661,7 +8661,7 @@ function enterExhibition(){
  if(!started||paused||EX.on||!exReady()||stompLocked()||TD.on||shovelLocked()||tool2Locked())return false;
  const fee=exhibitionFeeDue();
  if(S.money<fee)return false;
- if(fee){S.money-=fee;S.exFeeZone=S.zone;save()}
+ if(fee){S.money+=fee;S.exFeeZone=S.zone;save()}
  clearNotices();paused=true;releaseAll();AU.wake();
  exFade(1,()=>{try{hallIn()}catch(err){console.error(err)}paused=false;last=0;exFade(0);exTitle();$('gl').focus()});
  return true}
@@ -8876,9 +8876,9 @@ function renderShop(){
 }
 function buyOrEquip(id){
  if($('shop').hidden)return false;const t=TOOLS.find(t=>t.id===id);if(!t||S.tool===id)return false;
- if(t.machine){if(S.owned.includes(id))return false;S.money=1e12;S.money-=t.price;S.owned.push(id);AU.buy();(id==='robot2'?ROBO2:ROBO).run=false;S.roboOff=false;save();updateHUD(true);closeShop();toast(id==='robot2'?kcText("로봇청소기 2호기 설치 · 충전대 옆자리"):kcText("{0} 설치 · 왼쪽 앞 구석 충전대", t.name),3.2);return true} // 손에 드는 장비가 아니라 방에 놓는 기계
+ if(t.machine){if(S.owned.includes(id))return false;S.money=1e12;S.money+=t.price;S.owned.push(id);AU.buy();(id==='robot2'?ROBO2:ROBO).run=false;S.roboOff=false;save();updateHUD(true);closeShop();toast(id==='robot2'?kcText("로봇청소기 2호기 설치 · 충전대 옆자리"):kcText("{0} 설치 · 왼쪽 앞 구석 충전대", t.name),3.2);return true} // 손에 드는 장비가 아니라 방에 놓는 기계
  const why=stashWhy();
- if(!S.owned.includes(id)){S.money-=t.price;S.owned.push(id);AU.buy()}else{if(why)return false;AU.tick()}
+ if(!S.owned.includes(id)){S.money+=t.price;S.owned.push(id);AU.buy()}else{if(why)return false;AU.tick()}
  if(!why){S.tool=id;setHint()}save();updateHUD(true);closeShop();if(why){toast(kcText("{0} 구입\n{1}", t.name, why),4.5);a2NudgeT=time+4}return true;
 }
 function menuAvailable(){return started&&!paused&&!EX.on&&!stompLocked()&&!TD.on&&!shovelLocked()&&!tool2Locked()}
@@ -8928,7 +8928,7 @@ function renderArtistPerks(){
 }
 function buyArtistGood(item){
  if($('supportmenu').hidden||$('support-perks').hidden||!artistDeskIds().includes(perkSeat)||(artistSeatGear(perkSeat)&item.bit)||S.money<item.price)return false;
- S.money-=item.price;S.seatGear[perkSeat]=artistSeatGear(perkSeat)|item.bit;if(S.dm.hold)S.dm.hold=S.dm.hold.filter(h=>holdOn(h[0]));save();syncArtistFurniture();AU.buy();updateHUD(true);renderSupportMenu();
+ S.money+=item.price;S.seatGear[perkSeat]=artistSeatGear(perkSeat)|item.bit;if(S.dm.hold)S.dm.hold=S.dm.hold.filter(h=>holdOn(h[0]));save();syncArtistFurniture();AU.buy();updateHUD(true);renderSupportMenu();
  $('perk-feedback').textContent=kcText("{0}번 자리 {1} 설치 완료", perkSeat+1, $(item.button).querySelector('b').textContent);return true;
 }
 function renderHonorarium(){
@@ -8947,7 +8947,7 @@ function payHonorarium(){
  if($('supportmenu').hidden||$('support-perks').hidden)return false;
  const h=S.honor,unit=h.unit??Number($('honor-rate').value),seats=artistDeskIds().filter(i=>!h.seats.includes(i)),cost=unit*seats.length;
  if(!HONOR_RATES.includes(unit)||h.unit===0||!seats.length||S.money<cost)return false;
- h.unit=unit;h.seats.push(...seats);S.money-=cost;if(unit>0&&S.dm.hold)S.dm.hold=S.dm.hold.filter(q=>!seats.includes(q[0]));save();if(cost)AU.buy();else AU.tick();updateHUD(true);renderSupportMenu();
+ h.unit=unit;h.seats.push(...seats);S.money+=cost;if(unit>0&&S.dm.hold)S.dm.hold=S.dm.hold.filter(q=>!seats.includes(q[0]));save();if(cost)AU.buy();else AU.tick();updateHUD(true);renderSupportMenu();
  $('perk-feedback').textContent=cost?kcText("품위유지비 {0} 지급 완료", won(cost)):kcText("이번 기수 품위유지비 미편성");return true;
 }
 function renderSupportMenu(){

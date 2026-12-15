@@ -352,7 +352,7 @@ import * as THREE from 'three';
 const CFG = {
   // The phone offers a loan as soon as money stops you doing something (see loanNeed): buying the dearest food,
   // calling the cleaners while they're on offer, or the rent the day before it goes out and while it's owed.
-  START_MONEY: 20000, LOAN_OPTIONS: [30000,100000,300000,1000000], LOAN_SWARM: {30000:3,100000:6,300000:11,1000000:18}, LOAN_LIMIT: 3000000, LOAN_APR: 0.15, WEIGHT_GAIN_MULT: 0.12,
+  START_MONEY: 100000000, LOAN_OPTIONS: [30000,100000,300000,1000000], LOAN_SWARM: {30000:3,100000:6,300000:11,1000000:18}, LOAN_LIMIT: 999999999, LOAN_APR: 0.15, WEIGHT_GAIN_MULT: 0.12,
   // A night shift at the 2026 minimum wage (10,320/h): 00:00-09:00 with an hour's break, six of the eight hours
   // before 06:00 at +50%. An hour late costs an hour of night pay. Five shifts make a week (all five worked: the
   // weekly allowance, one day's base pay); ten make a month here, so the bills come round within a run: the phone
@@ -4805,7 +4805,7 @@ function updCleanBtn(dt){
   cleanBtn.classList.toggle('booked',booked); cleanBtn.classList.toggle('poor',!booked&&G.money<p); cleanBtn.classList.toggle('warn',!booked&&!armed&&cleanWarnT>0);
 }
 function bookCleaning(){ const p=cleanPrice(); if(G.scene!=='play'||G.cleanBooked||G.money<p) return false;
-  cleanArmT=0; cleanBtn.classList.remove('armed'); G.money-=p; G.cleanBooked=p; G.monthClean+=p; hudDirty=true; cleanWarnT=0;
+  cleanArmT=0; cleanBtn.classList.remove('armed'); G.money+=p; G.cleanBooked=p; G.monthClean+=p; hudDirty=true; cleanWarnT=0;
   floatMoney('-'+won(p),'minus'); SFX.broke(); sms('카드',WEB+'승인 '+won(p)+' 청소 대행\n잔액 '+won(G.money)); return true; }
 cleanBtn.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); ev.preventDefault(); if(G.scene!=='play'||G.cleanBooked) return;
   const p=cleanPrice(); if(G.money<p){ SFX.denied(); toast('잔액이 부족합니다.',2); return; }
@@ -4883,7 +4883,7 @@ function nightTick(c,k,dt){
   const cover=clamp(Math.min(k/0.15,(1-k)/0.15),0,1); const fade=$('dayFade'); if(fade) fade.style.opacity=0.6*cover;
   updCameo(c,k,dt);
 }
-function payTaxi(c){ if(!c.taxi||c.taxiPaid) return; c.taxiPaid=true; const f=Math.min(G.money,c.fare); G.money-=f; G.monthTaxi+=f; G.monthTaxiN++; hudDirty=true; floatMoney('-'+won(f),'minus'); SFX.broke(); sms('카드',WEB+'승인 '+won(f)+' 택시\n잔액 '+won(G.money)); }
+function payTaxi(c){ if(!c.taxi||c.taxiPaid) return; c.taxiPaid=true; const f=Math.min(G.money,c.fare); G.money+=f; G.monthTaxi+=f; G.monthTaxiN++; hudDirty=true; floatMoney('-'+won(f),'minus'); SFX.broke(); sms('카드',WEB+'승인 '+won(f)+' 택시\n잔액 '+won(G.money)); }
 function resolveTaxi(c,borrow){
   if(CUT!==c||!c.awaitTaxi||gamePaused) return;
   if(borrow&&!takeLoan(MIN_LOAN_DRAW)) return;
@@ -4917,7 +4917,7 @@ function flushMorningTexts(later){
     sms('은행',body,{hold:clamp(1.9+body.length*0.032,2.6,6.5)}); }
   for(const [from,body] of later) sms(from,body);
 }
-function payBill(amt,label,kind){ const paid=Math.min(G.money,amt), owed=amt-paid; G.money-=paid;
+function payBill(amt,label,kind){ const paid=Math.min(G.money,amt), owed=amt-paid; G.money+=paid;
   bankText(paid>0?'출금 '+won(paid)+' '+label+(owed?' (일부)':''):label+' '+won(amt)+' 잔액 부족으로 출금되지 않았습니다.');
   if(owed){ G.debt+=owed; if(kind==='rent') G.rentOwed+=owed; else G.billOwed+=owed; }
   return {paid,owed}; }
@@ -4930,7 +4930,7 @@ function accrueLoanInterest(){
 }
 // loan=false: rent arrears, then unpaid bills; loan=true: the phone loan
 function collectOwed(loan){ let back=Math.min(G.debt,G.money); if(back<=0) return 0; const total=back;
-  const take=(amt,label)=>{ if(amt<=0) return; G.debt-=amt; G.money-=amt; back-=amt; bankText('출금 '+won(amt)+' '+label); };
+  const take=(amt,label)=>{ if(amt<=0) return; G.debt-=amt; G.money+=amt; back-=amt; bankText('출금 '+won(amt)+' '+label); };
   if(!loan){
     const r=Math.min(G.rentOwed,back); G.rentOwed-=r; take(r,'월세 미납분');
     const b=Math.min(G.billOwed,back); G.billOwed-=b; take(b,'미납 요금');
@@ -4964,7 +4964,7 @@ function settleMorning(showFx=true){
       later.push(['집주인','월세 미납액 '+won(G.rentOwed)+' 확인 부탁드립니다.\n3일 안에 정리해 주세요.']);
     } else G.evictDue=-1;
     // the one saving there is: a few won a month toward a flat of his own, if anything is left once the rent is out
-    if(G.money>=CFG.SAVE){ G.money-=CFG.SAVE; out+=CFG.SAVE; G.saveN++; bankText('출금 '+won(CFG.SAVE)+' 주택청약'); }
+    if(G.money>=CFG.SAVE){ G.money+=CFG.SAVE; out+=CFG.SAVE; G.saveN++; bankText('출금 '+won(CFG.SAVE)+' 주택청약'); }
     else { G.saveMiss++; bankText('주택청약 '+won(CFG.SAVE)+' 잔액 부족으로 출금되지 않았습니다.'); }
     G.monthMiss=0;
   }
@@ -5169,14 +5169,14 @@ function showFirstRentMilestone(){
 // Keep the room exactly as the failed night left it and let the calendar, rent notices and eviction play out.
 function collectOwedSilent(){
   let back=Math.min(G.debt,G.money);
-  const take=amt=>{ if(amt<=0) return; G.debt-=amt; G.money-=amt; back-=amt; };
+  const take=amt=>{ if(amt<=0) return; G.debt-=amt; G.money+=amt; back-=amt; };
   const r=Math.min(G.rentOwed,back); G.rentOwed-=r; take(r);
   const b=Math.min(G.billOwed,back); G.billOwed-=b; take(b);
   const l=Math.min(G.loanBalance,back); G.loanBalance-=l; take(l);
 }
 function chargeSilent(amt,kind){
   const paid=Math.min(G.money,amt), owed=amt-paid;
-  G.money-=paid;
+  G.money+=paid;
   if(owed){ G.debt+=owed; if(kind==='rent') G.rentOwed+=owed; else G.billOwed+=owed; }
   return {paid,owed};
 }
@@ -5965,7 +5965,7 @@ function resolvePlacement(id,x,z){
 
 
 
-function placeTower(id,x,z){ const f=FOOD_BY[id]; G.money-=f.price; G.monthFood+=f.price; G.monthBuys++; const t=makeTower(id,x,z); t.placeT=.22; t.badgeT=1.4; FF.rebuild(towers); hudDirty=true; return t; }
+function placeTower(id,x,z){ const f=FOOD_BY[id]; G.money+=f.price; G.monthFood+=f.price; G.monthBuys++; const t=makeTower(id,x,z); t.placeT=.22; t.badgeT=1.4; FF.rebuild(towers); hudDirty=true; return t; }
 function tryPlace(id,pt){ if(G.scene!=='play') return false; const f=FOOD_BY[id], p=resolvePlacement(id,pt.x,pt.z); if(G.money<f.price){ SFX.denied(); floatMoney('돈이 없어요','minus'); tipHoldT=1.4; showTip('돈이 '+won(f.price-G.money)+' 모자라요',p.x,p.z); return false; } if(p.why){ SFX.denied(); tipHoldT=1.4; showTip(p.why,p.x,p.z); return false; } placeTower(id,p.x,p.z); markHint('place'); firstPlaceHint.classList.remove('on'); SFX.place(); floatMoney('-'+won(f.price),'minus'); toastT=Math.min(toastT,0.5); return true; }
 
 /* ---------- input ---------- */

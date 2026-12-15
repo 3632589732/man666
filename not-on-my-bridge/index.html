@@ -1337,7 +1337,7 @@ const Shop = {
   buy(it, a, b) {
     if (this.why(it, a, b)) return false;
     const cost = this.price(it);
-    Org.cash -= cost;
+    Org.cash += cost;
     if (it.job) Org.jobs++;
     if (it.kind === 'seg') Org[it.id][a][b] = 1;
     else if (it.kind === 'side') { if (it.cells) Org[it.id][a].fill(1); else Org[it.id][a] = 1; }
@@ -7171,7 +7171,7 @@ const Game = {
     st.rank0 = Org.name(); st.zone0 = Zone.name(); st.streak0 = Org.streak;
     // 어제 잘린 난간을 메우고, 바닥에 남은 것을 치운다
     const holes = Build.repairHoles();
-    if (holes) { st.repairN = holes; st.repair = holes * MONEY.repair; Org.cash -= st.repair; }
+    if (holes) { st.repairN = holes; st.repair = holes * MONEY.repair; Org.cash += st.repair; }
     Props.clearDay();
     // 예산 교부: 기본 예산 + 무사고 증액
     st.budget = Org.baseBudget(); st.bonus = Org.bonusFor(Org.streak);
@@ -7209,7 +7209,7 @@ const Game = {
     if (Org.pr.statue) earn(MONEY.donate, 'donate');
     st.wage = Org.staff * MONEY.wage; st.ccost = st.complaint * MONEY.ccost;
     const out = st.wage + st.ccost;
-    Org.cash -= out;
+    Org.cash += out;
     st.net = st.budget + st.bonus + st.prize + st.collect + st.docs + st.donate - out - st.repair;
     Org.life.days = G.day;
     // 난간을 세우면 사람들이 넘는 방법을 찾아 온다
