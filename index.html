@@ -75,7 +75,7 @@
 
   .brand-tag{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:900;line-height:1;letter-spacing:0;color:#E0301E;}
 
-  .top-controls{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .top-controls{display:flex;align-items:center;gap:4px;}
   .language-picker{display:flex;align-items:center;position:relative;}
   .language-picker svg{position:absolute;left:5px;width:16px;height:16px;pointer-events:none;}
   .language-picker select{
@@ -392,21 +392,24 @@ setTimeout(prune,900);
 addEventListener('load',function(){try{if('serviceWorker' in navigator){var u=new URL('./sw.js',location.href);navigator.serviceWorker.register(u.href,{scope:new URL('./',location.href).pathname}).catch(function(){});}}catch(e){}});})();
 </script><style>.qr-block{display:grid;gap:10px;justify-items:center;}.qr-box{width:100%;aspect-ratio:1/0.82;overflow:hidden;border:3px solid var(--ink);background:#111;}.qr-box img{width:100%;display:block;}.qr-cap{margin:0;font-size:13px;font-weight:800;text-align:center;opacity:.7;}#socialTitle{margin:0;}#supportOvl .support-sheet{width:min(100%,380px);}</style>
 <style>
-.appdl-btn{margin:0;padding:6px 13px;border:3px solid var(--ink);background:var(--paper,#fff);color:var(--ink);font:800 13px/1.2 system-ui,sans-serif;border-radius:999px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;white-space:nowrap;}
-.appdl-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
-.dlapp-body{display:flex;flex-direction:column;gap:12px;font:400 14px/1.65 system-ui,sans-serif;color:var(--ink);}
-.dlapp-body p{margin:0;}
-.dlapp-note{margin:0;padding:8px 10px;background:#fff3bf;border:2px solid #e0b400;font-weight:800;color:#7a4b00;text-align:center;}
-.dlapp-go{display:block;text-align:center;padding:13px 12px;border:3px solid var(--ink);background:#4a7cff;color:#fff;font:800 16px/1 system-ui,sans-serif;text-decoration:none;box-shadow:4px 4px 0 var(--ink);}
-.dlapp-go:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
-.dlapp-tip{font-size:12px;line-height:1.5;opacity:.7;}
+#crackNote{margin-left:0;padding:6px 12px;border:2px solid #e0b400;border-radius:999px;background:#fff3bf;color:#7a4b00;font:700 12px/1.3 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;box-shadow:2px 2px 0 #e0b400;}
+#crackNote:active{transform:translate(2px,2px);box-shadow:0 0 0 #e0b400;}
+#crackNote:focus-visible{outline:3px solid #4a7cff;outline-offset:2px;}
+.crack-sheet{width:min(100%,430px);max-height:82vh;display:flex;flex-direction:column;padding:18px;}
+.crack-body{overflow:auto;margin-top:6px;padding-right:4px;}
+.crack-item{padding:10px 0;border-bottom:1px dashed rgba(0,0,0,.15);}
+.crack-item:last-child{border-bottom:0;}
+.crack-item h3{margin:0 0 4px;font:800 14px/1.4 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);}
+.crack-item p{margin:0;font:400 13px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);opacity:.85;}
+.crack-tip{margin:10px 0 0;font:400 12px/1.5 system-ui,sans-serif;opacity:.6;}
 </style>
+
 </head>
 <body>
 <div class="shell">
   <div class="top">
     <a class="brand" id="brand" aria-label="혐규오락실" data-i18n-aria-label="site.title"><span class="brand-tag" aria-hidden="true" lang="ko"><span>혐</span><span>규</span></span><span data-i18n="site.arcade">오락실</span></a>
-    <span id="crackNote" style="margin-left:12px;padding:5px 11px;border-radius:999px;background:#fff3bf;color:#7a4b00;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap">※ 部分小游戏限制已破解</span>
+    <button id="crackNote" type="button" aria-haspopup="dialog" aria-controls="crackOvl">🔓 点击破解游戏查看</button>
     <div class="top-controls">
     </div>
   </div>
@@ -2872,21 +2875,25 @@ b.addEventListener('click',function(e){e.preventDefault();if(d.showModal)d.showM
 if(c)c.addEventListener('click',function(){if(d.close)d.close();else d.removeAttribute('open');});
 d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();else d.removeAttribute('open');}});})();</script>
 
-<dialog class="support-ovl" id="dlAppOvl" aria-labelledby="dlAppTitle">
-  <div class="support-sheet">
+
+<dialog class="support-ovl" id="crackOvl" aria-labelledby="crackTitle">
+  <div class="support-sheet crack-sheet">
     <div class="support-method-header">
-      <h2 id="dlAppTitle">游戏厅 App</h2>
-      <button class="support-close" id="dlAppClose" type="button" aria-label="关闭"><span aria-hidden="true">×</span></button>
+      <h2 id="crackTitle">破解了什么</h2>
+      <button class="support-close" id="crackClose" type="button" aria-label="关闭"><span aria-hidden="true">×</span></button>
     </div>
-    <div class="dlapp-body">
-      <p>这是整站打包好的安卓安装包，28 个小游戏全部装在包里，<strong>装好之后不用联网也能玩</strong>。</p>
-      <p class="dlapp-note">如果无法下载 App，请稍后重试。</p>
-      <a class="dlapp-go" id="dlAppLink" href="https://yuju.99kpk.top:81/pan/3562/%E6%B8%B8%E6%88%8F%E5%8E%85_1.0.apk" rel="noopener">下载 APK</a>
-      <p class="dlapp-tip">安装包约 30 MB。下载后点开安装；系统提示「未知来源」时，选择允许即可。手机上已经装过网页版的话，两个可以同时存在。</p>
+    <div class="crack-body">
+      <div class="crack-item"><h3>拼图（block-puzzle）</h3><p>剪刀次数 9999，剪过的碎块可以反复再剪，不再限制可用次数。</p></div>
+      <div class="crack-item"><h3>开咖啡馆（kcwf）</h3><p>金钱 1 万亿，去掉前置解锁条件，手上没空也能直接买设备。</p></div>
+      <div class="crack-item"><h3>拔负能量（plucking-negative-energy）</h3><p>金钱 9.99 亿，不用按顺序点，购买和送礼不但不扣钱，还会增加。</p></div>
+      <div class="crack-item"><h3>别拆我的桥（not-on-my-bridge）</h3><p>现金 10 亿，施工、维修、各项支出不再扣钱，反而增加。</p></div>
+      <div class="crack-item"><h3>赛马（jockey-rider）</h3><p>买零件、买道具不扣钱反而加钱；全部赛道和帽子直接解锁。</p></div>
+      <div class="crack-item"><h3>自怜防御（self-pity-defense）</h3><p>开局 1 亿，贷款上限 9.99 亿；清洁、打车、账单、还贷等 10 处支出改为加钱。</p></div>
+      <p class="crack-tip">其余游戏本身没有金币或解锁限制，保持原版。</p>
     </div>
   </div>
 </dialog>
-<script>(function(){var b=document.getElementById('dlAppBtn'),d=document.getElementById('dlAppOvl'),c=document.getElementById('dlAppClose');if(!b||!d)return;if(location.hostname==='localhost'||location.protocol==='capacitor:'||location.protocol==='file:'){b.style.display='none';return;}
+<script>(function(){var b=document.getElementById('crackNote'),d=document.getElementById('crackOvl'),c=document.getElementById('crackClose');if(!b||!d)return;
 b.addEventListener('click',function(e){e.preventDefault();if(d.showModal)d.showModal();else d.setAttribute('open','');});
 if(c)c.addEventListener('click',function(){if(d.close)d.close();else d.removeAttribute('open');});
 d.addEventListener('click',function(e){if(e.target===d){if(d.close)d.close();else d.removeAttribute('open');}});})();</script>
